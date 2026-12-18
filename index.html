@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hakk Academy · Қираат тексеруші</title>
+<meta name="claude:search" content="Hakk Academy платформасы: Құран оқуын сөз деңгейінде тексеретін прототип. Шәкірт сүре мен аятты таңдап, оны дауыстап оқиды немесе оқығанының мәтінін енгізеді, бет қалып кеткен, артық және қате сөздерді түсті белгілермен көрсетеді. Мұсхаф бетіне ұқсас араб мәтіні, көк жолақ пен қызыл қате белгілері.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#121416);--page:light-dark(#fffdf7,#1c1f23);--ink:light-dark(#16181b,#ecebe6);--mute:light-dark(#5d6168,#a2a6ad);--band:#1d3b8f;--bandink:#fff;--line:light-dark(#dcd8cc,#33373d);--ok:light-dark(#137a3c,#5fd38d);--okbg:light-dark(#e2f4e8,#173a25);--bad:light-dark(#c2261b,#ff7b6e);--badbg:light-dark(#fde4e1,#4a1d19);--miss:light-dark(#8a6100,#f0c04f);--missbg:light-dark(#fff1c9,#3d3115)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:var(--bandink);padding:22px 16px 26px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.brand{font-weight:700;font-size:15px;opacity:.9;margin-bottom:8px}
+header p{margin:0 0 18px;opacity:.85;max-width:62ch}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.pick label{display:grid;gap:4px;font-size:13px;font-weight:600}
+select,textarea,button{font:inherit;font-size:16px}
+select{min-height:44px;border-radius:8px;border:0;padding:0 10px;background:#fff;color:#16181b}
+#surah{min-width:220px}
+main{padding:20px 16px 48px}
+.mushaf{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,40px);min-height:38vh}
+.ayahs{direction:rtl;text-align:justify;font-family:"Amiri Quran","Amiri",serif;font-size:clamp(26px,4.2vw,38px);line-height:2.3}
+.w{padding:0 3px;border-radius:6px;transition:background .2s}
+.w.ok{color:var(--ok);background:var(--okbg)}
+.w.wrong{color:var(--bad);background:var(--badbg);text-decoration:underline wavy;text-underline-offset:10px}
+.w.missing{color:var(--miss);background:var(--missbg);text-decoration:line-through}
+.x{font-family:"Amiri",serif;font-size:.55em;color:var(--bad);border:1px dashed var(--bad);border-radius:6px;padding:0 6px;vertical-align:middle}
+.num{font-family:"Amiri",serif;color:var(--band);font-size:.75em;margin:0 6px}
+:root[data-theme=dark] .num{color:#8fa8ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .num{color:#8fa8ff}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:19px;margin:0 0 10px}
+textarea{width:100%;min-height:110px;direction:rtl;font-family:"Amiri",serif;font-size:22px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--page);color:var(--ink);cursor:pointer;font-weight:600}
+button.main{background:var(--band);color:#fff;border-color:var(--band)}
+button.rec{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0c04f;outline-offset:2px}
+button[hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.score{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.score b{font-size:48px;line-height:1}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px}
+.list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+.ar{font-family:"Amiri",serif;font-size:22px;direction:rtl}
+.tag{font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px}
+#status{min-height:1.5em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Hakk Academy</div>
+  <h1>Қираат тексеруші</h1>
+  <p>Аятты таңдаңыз, дауыстап оқыңыз. Жүйе оқығаныңызды түпнұсқамен сөзбе-сөз салыстырып, қалып кеткен, артық және қате сөздерді белгілейді.</p>
+  <div class="pick">
+    <label>Сүре<select id="surah"></select></label>
+    <label>Аят (бастап)<select id="from"></select></label>
+    <label>Аят (дейін)<select id="to"></select></label>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <div class="mushaf"><div class="ayahs" id="ayahs">Мәтін жүктелуде…</div></div>
+  <div class="cols">
+    <section class="card">
+      <h2>Оқу</h2>
+      <div class="row">
+        <button id="rec" class="rec" hidden>● Жазу</button>
+        <label id="upWrap" hidden><button id="upBtn" type="button">Аудио файл</button><input id="up" type="file" accept="audio/*" hidden></label>
+        <button id="dict" class="rec" hidden>● Дауыспен айту</button>
+      </div>
+      <p class="note" id="mode"></p>
+      <p id="status" role="status"></p>
+      <label for="hyp" class="note">Шәкірт оқыған мәтін (танылған немесе қолмен енгізілген):</label>
+      <textarea id="hyp" placeholder="مثلا: الحمد لله رب العالمين"></textarea>
+      <div class="row">
+        <button id="check" class="main">Тексеру</button>
+        <button id="demo">Қателі мысал</button>
+        <button id="clear">Тазалау</button>
+      </div>
+    </section>
+    <section class="card" id="result">
+      <h2>Нәтиже</h2>
+      <p class="note">Оқығаннан кейін «Тексеру» басыңыз. Жасыл: дұрыс, қызыл: қате оқылған, сары сызылған: қалып кеткен, үзік қызыл жақтау: артық сөз.</p>
+    </section>
+  </div>
+  <p class="note">Мәтін: Усмани жазуы, <a href="https://github.com/risan/quran-json">quran-json</a> (The Noble Qur'an Encyclopedia). Тану моделі: Құранға үйретілген Whisper (<a href="https://huggingface.co/omartariq612/whisper-tiny-ar-quran-onnx">браузерде</a>, <a href="https://huggingface.co/tarteel-ai/whisper-base-ar-quran">серверде</a>). Тәжуид әлі тексерілмейді, нәтижені ұстаз растауы керек.</p>
+</div></main>
+<script src="align.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+let Q = [], last = null;
+
+function opts(sel, n, v) { sel.innerHTML = Array.from({length:n}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join(''); sel.value = v; }
+function cur() { const s = Q[$('surah').value - 1]; let a = +$('from').value, b = +$('to').value; if (b < a) b = a; return {s, a, b}; }
+function refText() { const {s, a, b} = cur(); return s.v.slice(a - 1, b).join(' '); }
+
+function drawText(res) {
+  const {s, a, b} = cur();
+  if (!res) { $('ayahs').innerHTML = s.v.slice(a-1, b).map((t, k) => t.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(' ') + ` <span class="num">﴿${arNum(a+k)}﴾</span>`).join(' '); return; }
+  // Нәтижені аяттарға бөліп көрсету
+  const ends = []; let c = 0; s.v.slice(a-1, b).forEach(t => { c += QAlign.tokens(t).length; ends.push(c); });
+  let html = '', refIdx = 0, ay = 0;
+  for (const it of res.items) {
+    if (it.type === 'extra') { html += ` <span class="x" title="Артық сөз">+${esc(it.hyp)}</span> `; continue; }
+    const tip = it.type === 'wrong' ? `Оқылғаны: ${it.hyp}` : it.type === 'missing' ? 'Қалып кетті' : 'Дұрыс';
+    html += `<span class="w ${it.type}" title="${esc(tip)}">${esc(it.ref)}</span> `;
+    refIdx++;
+    while (ay < ends.length && refIdx === ends[ay]) { html += `<span class="num">﴿${arNum(a+ay)}﴾</span> `; ay++; }
+  }
+  $('ayahs').innerHTML = html;
+}
+
+function showResult(res) {
+  const c = res.counts, tot = Math.max(1, res.total + c.extra);
+  const rows = [['Дұрыс', c.ok, 'var(--ok)'], ['Қате оқылған', c.wrong, 'var(--bad)'], ['Қалып кеткен', c.missing, 'var(--miss)'], ['Артық', c.extra, 'var(--bad)']];
+  const errs = res.items.filter(i => i.type !== 'ok');
+  const label = {wrong:'Қате', missing:'Қалып кетті', extra:'Артық'};
+  const color = {wrong:'var(--bad)', missing:'var(--miss)', extra:'var(--bad)'};
+  $('result').innerHTML = `<h2>Нәтиже</h2>
+    <div class="score"><b>${res.accuracy}%</b><span>${res.accuracy >= 95 ? 'Өте жақсы, қате жоқтың қасы.' : res.accuracy >= 75 ? 'Жақсы, бірнеше сөзді қайталаңыз.' : 'Тағы бір рет оқып көріңіз.'}</span></div>
+    <div class="bars">${rows.map(([n, v, col]) => `<div class="bar"><span>${n}</span><span><i style="width:${v/tot*100}%;background:${col}"></i></span><b>${v}</b></div>`).join('')}</div>
+    ${errs.length ? `<ul class="list">${errs.map(e => `<li><span class="tag" style="background:${color[e.type]};color:#fff">${label[e.type]}</span>${e.ref ? `<span class="ar">${esc(e.ref)}</span>` : ''}${e.type === 'wrong' ? '<span>орнына</span>' : ''}${e.hyp ? `<span class="ar">${esc(e.hyp)}</span>` : ''}</li>`).join('')}</ul>` : '<p>Барлық сөз дұрыс оқылды.</p>'}`;
+}
+
+function check() {
+  const h = $('hyp').value.trim();
+  if (!h) { $('status').textContent = 'Алдымен оқыңыз немесе мәтін енгізіңіз.'; return; }
+  last = QAlign.align(refText(), h); drawText(last); showResult(last); $('status').textContent = '';
+}
+
+function reset() { last = null; drawText(null); $('result').innerHTML = '<h2>Нәтиже</h2><p class="note">Оқығаннан кейін «Тексеру» басыңыз.</p>'; }
+
+function demo() {
+  // Түпнұсқадан харакатсыз мәтін жасап, бір сөзді тастап, бірін ауыстырып, бір артық сөз қосады
+  const w = QAlign.tokens(refText()).map(t => t.norm);
+  if (w.length > 2) w.splice(Math.floor(w.length / 2), 1);
+  if (w.length > 1) w[w.length - 1] = w[w.length - 1].slice(0, -1) + 'ن';
+  if (w.length > 3) w.splice(1, 0, 'الذي');
+  $('hyp').value = w.join(' '); check();
+}
+
+$('surah').onchange = () => { const s = Q[$('surah').value - 1]; opts($('from'), s.v.length, 1); opts($('to'), s.v.length, Math.min(s.v.length, 3)); reset(); };
+$('from').onchange = () => { if (+$('to').value < +$('from').value) $('to').value = $('from').value; reset(); };
+$('to').onchange = () => { if (+$('to').value < +$('from').value) $('from').value = $('to').value; reset(); };
+$('check').onclick = check; $('demo').onclick = demo;
+$('clear').onclick = () => { $('hyp').value = ''; reset(); };
+
+// --- Режим 1: жергілікті сервер (Whisper Quran моделі) ---
+let MODE = 'server';
+async function sendAudio(blob, name) {
+  if (MODE === 'browser') return browserASR(blob);
+  $('status').textContent = 'Танылуда…';
+  const fd = new FormData(); fd.append('audio', blob, name);
+  try {
+    const r = await fetch('api/transcribe', {method:'POST', body:fd});
+    const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.status);
+    $('hyp').value = j.text; $('status').textContent = `Танылды (${j.seconds} с).`; check();
+  } catch (e) { $('status').textContent = 'Қате: ' + e.message; }
+}
+
+// --- Режим 3: сервер жоқ, Құран моделі телефонның/компьютердің өз браузерінде ---
+const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const MODELS = [
+  {id:'omartariq612/whisper-tiny-ar-quran-onnx', quran:true},   // Құранға үйретілген Whisper tiny
+  {id:'onnx-community/whisper-base', quran:false}               // қосалқы: жалпы араб тілі
+];
+let asrP = null, asrInfo = null;
+function loadASR() {
+  if (asrP) return asrP;
+  asrP = (async () => {
+    const T = await import(TJS);
+    const files = {};
+    const progress_callback = e => {
+      if (e.status === 'progress' && e.total) { files[e.file] = [e.loaded, e.total];
+        let a = 0, b = 0; for (const [l, t] of Object.values(files)) { a += l; b += t; }
+        $('status').textContent = `Модель жүктелуде: ${(a/1048576).toFixed(0)} / ${(b/1048576).toFixed(0)} МБ (бір рет қана)`; }
+    };
+    const tries = [];
+    for (const m of MODELS) for (const dtype of [{encoder_model:'fp32', decoder_model_merged:'q4'}, 'q8', 'fp32']) tries.push([m, dtype]);
+    let lastErr;
+    for (const [m, dtype] of tries) {
+      try {
+        const pipe = await T.pipeline('automatic-speech-recognition', m.id, {dtype, device:'wasm', progress_callback});
+        asrInfo = m; $('mode').textContent = `Браузер режимі: ${m.id} моделі${m.quran ? '' : ' (жалпы араб тілі, Құран моделі ашылмады)'}.`;
+        return pipe;
+      } catch (e) { lastErr = e; console.warn('model failed', m.id, dtype, e); }
+    }
+    throw lastErr;
+  })();
+  asrP.catch(() => { asrP = null; });
+  return asrP;
+}
+async function toMono16k(blob) {
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC(); const dec = await ac.decodeAudioData(buf); ac.close?.();
+  const len = Math.ceil(dec.duration * 16000);
+  const off = new OfflineAudioContext(1, len, 16000);
+  const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+const hasArabic = t => /[\u0621-\u064A]/.test(t);
+async function browserASR(blob) {
+  try {
+    const [pipe, audio] = await Promise.all([loadASR(), toMono16k(blob)]);
+    $('status').textContent = 'Танылуда…'; const t0 = performance.now();
+    const opt = {chunk_length_s: 30, stride_length_s: 5};
+    let out = await pipe(audio, asrInfo.quran ? opt : {...opt, language:'arabic', task:'transcribe'});
+    if (!hasArabic(out.text)) out = await pipe(audio, {...opt, language:'arabic', task:'transcribe'});
+    $('hyp').value = out.text.trim();
+    $('status').textContent = `Танылды (${((performance.now() - t0)/1000).toFixed(1)} с).`; check();
+  } catch (e) { const m = String(e?.message || e); $('status').textContent = 'Тану мүмкін болмады: ' + (/fetch|network/i.test(m) ? 'интернет байланысын тексеріп, қайталап көріңіз.' : m); }
+}
+function initBrowser() {
+  MODE = 'browser';
+  $('rec').hidden = false; $('upWrap').hidden = false;
+  $('mode').textContent = 'Браузер режимі: дауыс осы құрылғының өзінде танылады, ешқайда жіберілмейді. Алғаш рет модель жүктеледі (шамамен 120 МБ, Wi-Fi арқылы ашқан дұрыс), кейін сақталып қалады.';
+}
+
+let mr = null, chunks = [];
+$('rec').onclick = async () => {
+  if (mr && mr.state === 'recording') { mr.stop(); return; }
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks = []; mr = new MediaRecorder(st);
+    mr.ondataavailable = e => chunks.push(e.data);
+    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); $('rec').textContent = '● Жазу'; sendAudio(new Blob(chunks, {type: mr.mimeType}), 'rec.webm'); };
+    if (MODE === 'browser') loadASR().catch(() => {});
+    mr.start(); $('rec').textContent = '■ Тоқтату'; $('status').textContent = 'Жазылуда… оқып болған соң «Тоқтату» басыңыз.';
+  } catch (e) { $('status').textContent = 'Микрофонға рұқсат жоқ: ' + e.message; }
+};
+$('upBtn').onclick = () => $('up').click();
+$('up').onchange = () => { const f = $('up').files[0]; if (f) sendAudio(f, f.name); $('up').value = ''; };
+
+fetch('api/health').then(r => r.ok ? r.json() : null).catch(() => null).then(h => {
+  if (h && h.ok) {
+    $('rec').hidden = false; $('upWrap').hidden = false;
+    $('mode').textContent = `Сервер режимі: ${h.model} моделі.`;
+  } else if (window.claude?.use) initDictation();
+  else initBrowser();
+});
+
+// --- Режим 2: жарияланған демо (микрофон тек Claude диктовкасы арқылы) ---
+function initDictation() {
+  $('mode').textContent = 'Демо режимі: оқылған мәтінді енгізіңіз немесе «Қателі мысал» басыңыз. Құран моделімен дауыс тану үшін серверді іске қосыңыз (README).';
+  const p = window.claude?.use?.('dictation');
+  if (!p) return;
+  p.then(d => {
+    if (!d) return;
+    let base = '', listening = false;
+    $('dict').hidden = false;
+    $('mode').textContent += ' «Дауыспен айту» батырмасы жалпы диктовканы қолданады, араб тілін Құран моделіндей дәл танымауы мүмкін.';
+    d.onPartial(({text}) => { $('hyp').value = (base + ' ' + text).trim(); });
+    d.onFinal(({text}) => { base = (base + ' ' + text).trim(); $('hyp').value = base; });
+    d.onState(({state}) => { listening = state === 'listening'; $('dict').textContent = listening ? '■ Тоқтату' : '● Дауыспен айту'; if (!listening && base) check(); });
+    $('dict').onclick = () => {
+      if (listening) { d.stop(); return; }
+      base = ''; $('hyp').value = '';
+      d.start().catch(e => { $('status').textContent = String(e?.message || e) === 'not_granted' ? 'Микрофонға рұқсат берілмеді.' : 'Диктовка іске қосылмады.'; if (String(e?.message || e) === 'not_granted') $('dict').hidden = true; });
+    };
+  });
+}
+
+fetch('quran.json').then(r => r.json()).then(data => {
+  Q = data;
+  $('surah').innerHTML = Q.map(s => `<option value="${s.n}">${s.n}. ${esc(s.tr)} · ${esc(s.name)}</option>`).join('');
+  $('surah').value = 1; $('surah').onchange();
+}).catch(() => { $('ayahs').textContent = 'Құран мәтіні жүктелмеді.'; });
+}
+</script>
+</body>
+</html>
