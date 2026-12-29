@@ -3,191 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d3b8f">
-<title>Hakk Academy · Қираат тексеруші</title>
-<meta name="description" content="Құран оқуын сөзбе-сөз тексеру: аятты таңдап, дауыстап оқыңыз, қате сөздерді бірден көріңіз.">
+<meta name="theme-color" content="#18337f">
+<title>Hakk Academy · Құран оқуын тексеру</title>
+<meta name="description" content="Сүрені таңдап, аятты дауыстап оқыңыз. Hakk Academy қай сөзді дұрыс, қайсысын қате оқығаныңызды бірден көрсетеді.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f3f1ea,#0f1115);--page:light-dark(#fffdf6,#181b21);--ink:light-dark(#15171a,#ecebe6);--mute:light-dark(#5b6068,#9da2aa);
---band:#1d3b8f;--band2:#16306f;--gold:#d9a521;--line:light-dark(#e1dccd,#2c3038);
---ok:light-dark(#127a3b,#5fd38d);--okbg:light-dark(#e1f3e7,#163824);
---bad:light-dark(#c0261b,#ff7d70);--badbg:light-dark(#fde3df,#47201c);
---miss:light-dark(#8a6000,#f0c04f);--missbg:light-dark(#fff0c6,#3b3014)}
+:root{color-scheme:light;
+--bg:#f5f1e6;--paper:#fffdf7;--ink:#1a1c20;--mute:#646a73;--line:#e6dfcc;
+--lapis:#18337f;--gold:#c99a2e;--gold2:#f1d48a;
+--ok:#137a3d;--okbg:#e3f3e8;--bad:#c4271c;--badbg:#fde5e1;--miss:#8a6000;--missbg:#fff0c4}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-button,select,input{font:inherit;font-size:16px;color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px}
-
-header{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 18px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.brand svg{flex:none}
-.iconbtn{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-weight:600;padding:0 12px}
-h1{font-size:clamp(26px,6vw,38px);line-height:1.08;margin:14px 0 4px}
-.sub{margin:0 0 14px;opacity:.85;font-size:15px}
-.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
-.pick label{display:grid;gap:3px;font-size:12px;font-weight:600;opacity:.95}
-select{min-height:46px;border-radius:12px;border:0;padding:0 10px;background:#fff;color:#15171a;width:100%}
-@media(max-width:480px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .s{grid-column:1/-1}}
-
-.tools{display:flex;gap:8px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none}.tools .chip{flex:none}
-.chip{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--page);padding:0 14px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
-
-.mushaf{background:var(--page);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,34px);position:relative;box-shadow:0 1px 0 var(--line)}
-.mushaf:before{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:12px;pointer-events:none}
-.ayahs{direction:rtl;text-align:justify;text-align-last:center;font-family:"Amiri Quran","Amiri",serif;font-size:var(--fs,32px);line-height:2.25;position:relative}
-.ayahs.hide .w:not(.ok):not(.wrong):not(.missing){filter:blur(9px);opacity:.55}
-.w{display:inline-block;line-height:1.7;padding:0 3px;border-radius:8px;transition:background .25s,color .25s;cursor:default}
-.w.ok{color:var(--ok);background:var(--okbg)}
-.w.wrong{color:var(--bad);background:var(--badbg);text-decoration:underline wavy;text-underline-offset:9px;cursor:pointer}
-.w.missing{color:var(--miss);background:var(--missbg);text-decoration:line-through;cursor:pointer}
-.x{font-family:"Amiri",serif;font-size:.5em;color:var(--bad);border:1px dashed var(--bad);border-radius:6px;padding:0 6px;vertical-align:middle}
-.num{font-family:"Amiri",serif;color:var(--gold);font-size:.8em;margin:0 4px}
-.tip{position:fixed;z-index:9;background:var(--ink);color:var(--page);padding:8px 12px;border-radius:10px;font-size:14px;max-width:80vw;pointer-events:none}
-.tip .ar{font-family:"Amiri",serif;font-size:20px}
-
-.card{background:var(--page);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
-h2{font-size:18px;margin:0 0 10px}
-.note{font-size:13px;color:var(--mute);margin:6px 0 0}
-#status{font-size:14px;color:var(--mute);min-height:1.4em;margin:0}
-.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
-.prog i{display:block;height:100%;width:0;background:var(--band);transition:width .2s}
-.prog[hidden]{display:none}
-
-.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.ring{--p:0;width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
-.ring b{width:86px;height:86px;border-radius:50%;background:var(--page);display:grid;place-items:center;font-size:28px}
-.verdict{font-weight:700;font-size:18px;margin:0 0 6px}
-.counts{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px}
-.t-ok{background:var(--okbg);color:var(--ok)}.t-wrong,.t-extra{background:var(--badbg);color:var(--bad)}.t-missing{background:var(--missbg);color:var(--miss)}
-.errs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-.errs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
-.ar{font-family:"Amiri",serif;font-size:22px;direction:rtl}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--page);padding:0 16px;font-weight:600}
-.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
-audio{width:100%;margin-top:10px;height:40px}
-details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
-textarea{width:100%;min-height:90px;direction:rtl;font-family:"Amiri",serif;font-size:21px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
-
-.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
-.hist .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line)}
-.hist .bar i{display:block;height:100%;border-radius:3px}
-
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
-.dock .wrap{display:flex;align-items:center;justify-content:center;gap:14px}
-.mic{width:76px;height:76px;border-radius:50%;border:0;background:var(--bad);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px #c0261b55;flex:none;position:relative}
-.mic svg{width:34px;height:34px}
-.mic.on{animation:pulse 1.4s infinite}
-.mic:disabled{opacity:.5}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #c0261b88}70%{box-shadow:0 0 0 18px #c0261b00}100%{box-shadow:0 0 0 0 #c0261b00}}
-.side{min-width:96px;font-size:14px;color:var(--mute);display:grid;gap:4px}
-.side.r{text-align:end;justify-items:end}
-.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:18px}
-.meter{width:96px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--bad)}
-.dlg{position:fixed;inset:0;z-index:10;background:#0008;display:grid;place-items:end center}
-.dlg[hidden]{display:none}
-.dlg .card{width:min(560px,100%);margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.opt input{width:22px;height:22px;margin-top:2px;flex:none}
-.foot{font-size:13px;color:var(--mute);margin:22px 0}
-.foot a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+.hero{color:#fff;background:var(--lapis);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c99a2e' stroke-opacity='.28' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6L32 21l18.4-7.4L43 32l7.4 18.4L32 43l-18.4 7.4L21 32z'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");padding:calc(16px + env(safe-area-inset-top)) 0 0}
+.hero:after{content:"";display:block;height:28px;background:var(--bg);border-radius:28px 28px 0 0;margin-top:22px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;text-decoration:none}
+.back{min-height:44px;border:1px solid #ffffff45;background:#ffffff18;color:#fff;border-radius:22px;padding:0 16px;font-weight:600;font-size:15px}
+.hero h1{font-size:clamp(28px,7vw,40px);line-height:1.1;margin:18px 0 8px}
+.hero p{margin:0;opacity:.9;font-size:16px;max-width:36ch}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 18px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;font-size:14px;font-weight:600;color:var(--mute)}
+.step b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--bg);color:var(--lapis);font-size:15px}
+.step.on{border-color:var(--lapis);color:var(--ink)}.step.on b{background:var(--lapis);color:#fff}
+.step.done b{background:var(--ok);color:#fff}
+
+h2{font-size:20px;margin:22px 0 12px}
+.search{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:0 16px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:start;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;min-height:72px;width:100%}
+.sc:active{transform:scale(.98)}
+.sc .n{grid-row:1/3;width:42px;height:42px;font-size:13px!important;display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--lapis);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5 7 8.5-1.5L32 16l6 4-6 4 1.5 8.5L25 31l-5 7-5-7-8.5 1.5L8 24l-6-4 6-4-1.5-8.5L15 9z' fill='none' stroke='%23c99a2e' stroke-width='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.sc .t{font-weight:700;font-size:15px;line-height:1.25}
+.sc .a{font-family:"Amiri",serif;font-size:19px;color:var(--mute);direction:rtl;text-align:start;line-height:1.3}
+.list{display:grid;gap:8px;margin-top:10px}
+.list .sc{grid-template-columns:auto minmax(0,1fr) auto;min-height:62px}
+.list .sc .a{grid-row:1/3;grid-column:3}
+.list .sc .v{font-size:13px;color:var(--mute)}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nav .title{text-align:center}
+.nav .title b{display:block;font-size:19px}
+.nav .title span{font-size:14px;color:var(--mute)}
+.arrow{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:26px;line-height:1;font-weight:700;color:var(--lapis);flex:none}
+.arrow:disabled{opacity:.3}
+.mushaf{background:var(--paper);border-radius:22px;padding:22px 18px;position:relative;box-shadow:0 2px 0 var(--line),0 10px 30px #18337f12}
+.mushaf:before{content:"";position:absolute;inset:7px;border:1.5px solid var(--gold2);border-radius:16px;pointer-events:none}
+.ayahs{direction:rtl;text-align:center;font-family:"Amiri Quran","Amiri",serif;font-size:var(--fs,34px);line-height:2.1;position:relative;padding:4px 0}
+.ayahs.hide .w:not(.ok):not(.wrong):not(.missing){filter:blur(10px);opacity:.5}
+.w{display:inline-block;line-height:1.75;padding:0 4px;border-radius:10px;transition:background .3s,color .3s}
+.w.ok{color:var(--ok);background:var(--okbg)}
+.w.wrong{color:var(--bad);background:var(--badbg);box-shadow:inset 0 -3px 0 var(--bad);cursor:pointer}
+.w.missing{color:var(--miss);background:var(--missbg);box-shadow:inset 0 -3px 0 var(--gold);cursor:pointer}
+.x{font-family:"Amiri",serif;font-size:.5em;color:var(--bad);border:1.5px dashed var(--bad);border-radius:8px;padding:0 6px;vertical-align:middle}
+.num{font-family:"Amiri",serif;color:var(--gold);font-size:.8em;margin:0 4px}
+.opts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px 0 0;padding-bottom:2px}
+.chip{flex:none;min-height:42px;border-radius:21px;border:1px solid var(--line);background:var(--paper);padding:0 14px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--lapis);border-color:var(--lapis);color:#fff}
+.chip svg{width:18px;height:18px}
+
+.act{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 18px;margin-top:14px;text-align:center;scroll-margin-top:12px}
+.say{font-size:19px;font-weight:700;margin:0 0 4px}
+.hint{font-size:15px;color:var(--mute);margin:0 0 18px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--bad);color:#fff;display:grid;place-items:center;margin:0 auto;box-shadow:0 8px 22px #c4271c55}
+.mic svg{width:42px;height:42px}
+.mic.on{background:var(--lapis);animation:pulse 1.5s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #18337f77}70%{box-shadow:0 0 0 22px #18337f00}100%{box-shadow:0 0 0 0 #18337f00}}
+.mlabel{font-weight:700;margin-top:10px;font-size:16px}
+.live{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px;font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600}
+.wave{display:flex;gap:3px;align-items:center;height:26px}
+.wave i{width:4px;border-radius:2px;background:var(--lapis);height:4px;transition:height .08s}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:14px auto 0;max-width:320px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lapis),var(--gold));transition:width .2s}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--lapis);margin:4px auto 0;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.score{display:grid;justify-items:center;gap:6px}
+.ring{--p:0;width:128px;height:128px;border-radius:50%;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring b{width:100px;height:100px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:32px;font-weight:800}
+.verdict{font-size:20px;font-weight:800;margin:6px 0 0}
+.legend{display:grid;gap:8px;margin:16px 0 0;text-align:start}
+.lg{display:flex;align-items:center;gap:10px;font-size:15px}
+.lg i{width:28px;height:22px;border-radius:7px;flex:none}
+.lg b{margin-inline-start:auto}
+.errs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;text-align:start}
+.errs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.ar{font-family:"Amiri",serif;font-size:23px;direction:rtl}
+.tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px}
+.t-wrong,.t-extra{background:var(--badbg);color:var(--bad)}.t-missing{background:var(--missbg);color:var(--miss)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
+.btn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:0 14px;font-weight:700;font-size:16px}
+.btn.pri{background:var(--lapis);border-color:var(--lapis);color:#fff}
+audio{width:100%;margin-top:14px;height:42px}
+.tip{position:fixed;z-index:9;background:var(--ink);color:#fff;padding:8px 12px;border-radius:12px;font-size:14px;max-width:80vw;pointer-events:none}
+.tip .ar{font-size:21px}
+
+details.more{margin:14px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+details.more summary{min-height:48px;display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer}
+textarea{width:100%;min-height:86px;direction:rtl;font-family:"Amiri",serif;font-size:21px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{min-height:44px;font-size:15px}
+select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.set{display:grid;gap:12px;padding-bottom:14px;font-size:15px}
+.set label{display:grid;gap:4px;font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:15px;cursor:pointer}
+.hist .pb{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line)}
+.hist .pb i{display:block;height:100%;border-radius:3px}
+.foot{font-size:13px;color:var(--mute);margin:28px 0 calc(28px + env(safe-area-inset-bottom))}
+.foot a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="top">
-    <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.6 4.9 5.9-1.3-1.3 5.9L29 16l-4.8 3.5 1.3 5.9-5.9-1.3L16 29l-3.6-4.9-5.9 1.3 1.3-5.9L3 16l4.8-3.5-1.3-5.9 5.9 1.3z" fill="none" stroke="#d9a521" stroke-width="2"/><circle cx="16" cy="16" r="4.5" fill="#d9a521"/></svg>Hakk Academy</div>
-    <button class="iconbtn" id="openSet" aria-label="Баптаулар">Баптаулар</button>
+<header class="hero"><div class="wrap">
+  <div class="bar">
+    <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5 7 8.5-1.5L32 16l6 4-6 4 1.5 8.5L25 31l-5 7-5-7-8.5 1.5L8 24l-6-4 6-4-1.5-8.5L15 9z" fill="none" stroke="#f1d48a" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#f1d48a"/></svg>Hakk Academy</a>
+    <button class="back" id="backBtn" hidden>← Сүрелер</button>
   </div>
-  <h1>Қираат тексеруші</h1>
-  <p class="sub">Аятты таңдап, қызыл батырманы басып оқыңыз. Қате сөздер бірден белгіленеді.</p>
-  <div class="pick">
-    <label class="s">Сүре<select id="surah"></select></label>
-    <label>Аят (бастап)<select id="from"></select></label>
-    <label>дейін<select id="to"></select></label>
-  </div>
+  <h1 id="heroTitle">Құранды дұрыс оқып жүрсіз бе?</h1>
+  <p id="heroSub"></p>
 </div></header>
 
 <main class="wrap">
-  <div class="tools">
-    <button class="chip" id="hideBtn" aria-pressed="false">Жаттау режимі</button>
-    <button class="chip" id="listenBtn">Үлгіні тыңдау</button>
-    <button class="chip" id="smaller" aria-label="Мәтінді кішірейту">A−</button>
-    <button class="chip" id="bigger" aria-label="Мәтінді үлкейту">A+</button>
+  <div class="steps" aria-label="Қадамдар">
+    <div class="step" id="st1"><b>1</b>Сүре таңдау</div>
+    <div class="step" id="st2"><b>2</b>Оқу</div>
+    <div class="step" id="st3"><b>3</b>Нәтиже</div>
   </div>
-  <audio id="sample" hidden></audio>
 
-  <div class="mushaf"><div class="ayahs" id="ayahs">Мәтін жүктелуде…</div></div>
-
-  <section class="card" id="statusCard">
-    <p id="status" role="status">Модель алғаш оқығанда жүктеледі.</p>
-    <div class="prog" id="prog" hidden><i></i></div>
+  <section id="home">
+    <div id="histWrap" hidden><h2>Соңғы нәтижелерім</h2><ul class="hist" id="hist"></ul></div>
+    <h2>Жиі оқылатын сүрелер</h2>
+    <div class="grid" id="popular"></div>
+    <h2>Барлық сүрелер</h2>
+    <input class="search" id="q" type="search" placeholder="Іздеу: атауы немесе нөмірі" aria-label="Сүре іздеу">
+    <div class="list" id="all"></div>
   </section>
 
-  <section class="card" id="resCard" hidden>
-    <div class="result">
-      <div class="ring" id="ring"><b id="pct">0%</b></div>
-      <div><p class="verdict" id="verdict"></p><div class="counts" id="counts"></div></div>
+  <section id="practice" hidden>
+    <div class="nav">
+      <button class="arrow" id="prevA" aria-label="Алдыңғы аят">‹</button>
+      <div class="title"><b id="pTitle"></b><span id="pSub"></span></div>
+      <button class="arrow" id="nextA" aria-label="Келесі аят">›</button>
     </div>
-    <ul class="errs" id="errs"></ul>
-    <audio id="mine" controls hidden></audio>
-    <div class="row">
-      <button class="btn pri" id="again">Қайта оқу</button>
-      <button class="btn" id="next">Келесі аят →</button>
+    <div class="mushaf"><div class="ayahs" id="ayahs"></div></div>
+    <div class="opts">
+      <button class="chip" id="listenBtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Үлгіні тыңдау</span></button>
+      <button class="chip" id="hideBtn" aria-pressed="false">Мәтінді жасыру (жаттау)</button>
+      <button class="chip" id="allBtn" aria-pressed="false">Бүкіл сүре</button>
+      <button class="chip" id="bigger" aria-label="Әріпті үлкейту">A+</button>
+      <button class="chip" id="smaller" aria-label="Әріпті кішірейту">A−</button>
     </div>
-  </section>
+    <audio id="sample" hidden></audio>
 
-  <section class="card">
-    <details id="manual">
-      <summary>Танылған мәтін (қолмен түзетуге болады)</summary>
-      <textarea id="hyp" placeholder="الحمد لله رب العالمين"></textarea>
-      <div class="row"><button class="btn pri" id="check">Тексеру</button><button class="btn" id="demo">Қателі мысал</button><button class="btn" id="upBtn">Аудио файл</button><input id="up" type="file" accept="audio/*" hidden></div>
-      <p class="note" id="mode"></p>
+    <div class="act" id="act">
+      <div id="sReady">
+        <p class="say" id="sayT">Қызыл батырманы басып, аятты оқыңыз</p>
+        <p class="hint" id="sayH">Оқып болған соң батырманы қайта басыңыз</p>
+        <button class="mic" id="rec" aria-label="Оқуды бастау"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="micIcon" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
+        <div class="mlabel" id="mlabel">Бастау</div>
+        <div class="live" id="live" hidden><span id="timer">0:00</span><span class="wave" id="wave"></span></div>
+      </div>
+      <div id="sBusy" hidden>
+        <div class="spin"></div>
+        <p class="say" id="busyTitle" style="margin-top:12px">Тексеріп жатырмыз…</p>
+        <p class="hint" id="busyHint" style="margin:0"></p>
+        <div class="prog" id="prog" hidden><i></i></div>
+      </div>
+      <div id="sDone" hidden>
+        <div class="score">
+          <div class="ring" id="ring"><b id="pct">0%</b></div>
+          <p class="verdict" id="verdict"></p>
+          <p class="hint" style="margin:0">Түсті сөзді басып, не естілгенін көріңіз</p>
+        </div>
+        <div class="legend" id="legend"></div>
+        <ul class="errs" id="errs"></ul>
+        <audio id="mine" controls></audio>
+        <div class="btns"><button class="btn" id="again">↻ Қайта оқу</button><button class="btn pri" id="next">Келесі аят →</button></div>
+      </div>
+      <div id="sErr" hidden>
+        <p class="say" id="errTitle"></p>
+        <p class="hint" id="errHint"></p>
+        <button class="btn pri" id="retry" style="width:100%">Қайталап көру</button>
+      </div>
+    </div>
+
+    <details class="more">
+      <summary>Қосымша баптаулар</summary>
+      <div class="set">
+        <label>Үлгі қари<select id="reciter">
+          <option value="Alafasy_128kbps">Мишари Әл-Афаси</option>
+          <option value="Husary_64kbps">Махмуд Халил Әл-Хусари</option>
+          <option value="Minshawy_Murattal_128kbps">Мұхаммед Сыддық Әл-Миншауи</option>
+          <option value="Abdul_Basit_Murattal_192kbps">Абдулбасит Абдуссамад</option>
+        </select></label>
+        <label>Тану моделі<select id="model">
+          <option value="tiny">Жылдам: Құранға үйретілген (~120 МБ)</option>
+          <option value="small">Дәлірек, бірақ ауыр (~250 МБ)</option>
+        </select></label>
+        <span class="small">Модель бір рет жүктеліп, телефонда сақталады. Дауысыңыз ешқайда жіберілмейді.</span>
+        <label>Танылған мәтін (ұстаз түзете алады)<textarea id="hyp" placeholder="الحمد لله رب العالمين"></textarea></label>
+        <div class="row"><button class="btn" id="check">Қайта тексеру</button><button class="btn" id="upBtn">Аудио файл жүктеу</button><input id="up" type="file" accept="audio/*" hidden></div>
+      </div>
     </details>
   </section>
 
-  <section class="card">
-    <h2>Менің нәтижелерім</h2>
-    <ul class="hist" id="hist"></ul>
-    <p class="note" id="histEmpty">Әзірге нәтиже жоқ. Нәтижелер тек осы құрылғыда сақталады.</p>
-  </section>
-
-  <p class="foot">Мәтін: Усмани жазуы, <a href="https://github.com/risan/quran-json">quran-json</a>. Үлгі қираат: <a href="https://everyayah.com">everyayah.com</a>. Тану: Құранға үйретілген Whisper моделі, дауыс осы құрылғыда өңделеді және ешқайда жіберілмейді. Тәжуид әлі тексерілмейді, нәтижені ұстаз растауы керек.</p>
+  <p class="foot">Hakk Academy. Мәтін: Усмани жазуы (<a href="https://github.com/risan/quran-json">quran-json</a>). Үлгі қираат: <a href="https://everyayah.com">everyayah.com</a>. Тәжуид әзірге тексерілмейді, нәтижені ұстаз растауы керек.</p>
 </main>
-
-<div class="dock"><div class="wrap">
-  <div class="side"><span class="timer" id="timer">0:00</span><span id="dockHint">Оқу</span></div>
-  <button class="mic" id="rec" aria-label="Жазуды бастау"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="micIcon" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
-  <div class="side r"><div class="meter"><i id="lvl"></i></div><span id="modelHint">Модель: —</span></div>
-</div></div>
-
-<div class="dlg" id="setDlg" hidden><div class="card" role="dialog" aria-label="Баптаулар">
-  <h2>Тану моделі</h2>
-  <label class="opt"><input type="radio" name="model" value="tiny" checked><span><b>Жылдам (ұсынылады)</b><br><span class="note">Құранға үйретілген Whisper tiny, ~120 МБ. Ескі телефондарда да жүреді.</span></span></label>
-  <label class="opt"><input type="radio" name="model" value="small"><span><b>Дәлірек</b><br><span class="note">Жалпы араб тілінің Whisper small моделі, ~250 МБ, баяулау. Жаңа телефон мен Wi-Fi керек.</span></span></label>
-  <h2 style="margin-top:14px">Үлгі қари</h2>
-  <select id="reciter">
-    <option value="Alafasy_128kbps">Мишари Әл-Афаси</option>
-    <option value="Husary_64kbps">Махмуд Халил Әл-Хусари</option>
-    <option value="Minshawy_Murattal_128kbps">Мұхаммед Сыддық Әл-Миншауи</option>
-    <option value="Abdul_Basit_Murattal_192kbps">Абдулбасит Абдуссамад</option>
-  </select>
-  <div class="row"><button class="btn pri" id="preload">Модельді қазір жүктеу</button><button class="btn" id="closeSet">Жабу</button></div>
-  <p class="note">Модель бір рет жүктеліп, браузерде сақталады. Нәтижелерді өшіру: <button class="btn" id="clearHist" style="min-height:36px">Тарихты тазалау</button></p>
-</div></div>
-
 <div class="tip" id="tip" hidden></div>
 
 <script src="align.js"></script>
@@ -198,251 +231,244 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const store = {get(k, d) { try { const v = localStorage.getItem('hakk:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                set(k, v) { try { localStorage.setItem('hakk:' + k, JSON.stringify(v)); } catch {} }};
-let Q = [], last = null, lastAudioURL = null;
+const POPULAR = [1, 112, 113, 114, 108, 103, 110, 111, 109, 107, 106, 105, 97, 36, 67];
+const HOME_SUB = 'Сүрені таңдаңыз, аятты дауыстап оқыңыз. Біз қай сөз дұрыс, қайсысы қате екенін бірден көрсетеміз.';
+let Q = [], S = null, A = 1, whole = false, audioURL = null;
 
-// ---------- Мәтін және таңдау ----------
-function opts(sel, n, v) { sel.innerHTML = Array.from({length:n}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join(''); sel.value = v; }
-function cur() { const s = Q[$('surah').value - 1]; let a = +$('from').value, b = +$('to').value; if (b < a) b = a; return {s, a, b}; }
-function refText() { const {s, a, b} = cur(); return s.v.slice(a - 1, b).join(' '); }
-function saveSel() { store.set('sel', [+$('surah').value, +$('from').value, +$('to').value]); }
-
+// ---------- Экрандар ----------
+function steps(n) { [1,2,3].forEach(i => { $('st'+i).className = 'step' + (i === n ? ' on' : i < n ? ' done' : ''); }); }
+function state(name) { ['sReady','sBusy','sDone','sErr'].forEach(id => $(id).hidden = id !== name); steps(name === 'sDone' ? 3 : 2); }
+function card(s, list) {
+  return `<button class="sc" data-s="${s.n}"><span class="n">${s.n}</span><span class="t">${esc(s.tr)}</span>${list ? `<span class="v">${s.v.length} аят</span>` : ''}<span class="a">${esc(s.name)}</span></button>`;
+}
+function drawHome(filter = '') {
+  const f = filter.trim().toLowerCase(), fl = f.replace(/[^a-z]/g, '');
+  const hits = Q.filter(s => !f || String(s.n) === f || (fl && s.tr.toLowerCase().replace(/[^a-z]/g, '').includes(fl)) || s.name.includes(filter.trim()));
+  $('all').innerHTML = hits.map(s => card(s, true)).join('') || '<p class="small">Ештеңе табылмады</p>';
+}
+function showHome() {
+  $('home').hidden = false; $('practice').hidden = true; $('backBtn').hidden = true;
+  $('heroTitle').textContent = 'Құранды дұрыс оқып жүрсіз бе?'; $('heroSub').textContent = HOME_SUB;
+  steps(1); drawHist(); stopSample(); stopRec(true);
+}
+function openSurah(n, a = 1) {
+  S = Q[n - 1]; if (!S) return showHome(); A = Math.min(Math.max(1, a), S.v.length);
+  $('home').hidden = true; $('practice').hidden = false; $('backBtn').hidden = false;
+  $('heroTitle').textContent = `${S.n}. ${S.tr}`; $('heroSub').innerHTML = `${S.v.length} аят · <bdi>${esc(S.name)}</bdi>`;
+  scrollTo(0, 0); resetAyah();
+}
+function range() { return whole ? [1, S.v.length] : [A, A]; }
+function refText() { const [a, b] = range(); return S.v.slice(a - 1, b).join(' '); }
+function resetAyah() {
+  stopRec(true);
+  $('pTitle').textContent = whole ? 'Бүкіл сүре' : `${A}-аят`;
+  $('pSub').textContent = whole ? `${S.v.length} аят бірге` : `барлығы ${S.v.length} аят`;
+  $('prevA').disabled = whole || (A <= 1 && S.n <= 1); $('nextA').disabled = whole || (A >= S.v.length && S.n >= 114);
+  drawText(null); state('sReady'); $('tip').hidden = true; stopSample();
+  const h = `#s${S.n}-${A}`; if (location.hash !== h) history.replaceState(null, '', h);
+}
+function go(d) {
+  if (A + d >= 1 && A + d <= S.v.length) { A += d; resetAyah(); }
+  else if (d > 0 && S.n < 114) location.hash = `#s${S.n + 1}-1`;
+  else if (d < 0 && S.n > 1) location.hash = `#s${S.n - 1}-${Q[S.n - 2].v.length}`;
+}
 function drawText(res) {
-  const {s, a, b} = cur();
-  const verses = s.v.slice(a - 1, b);
+  const [a, b] = range(), verses = S.v.slice(a - 1, b);
   if (!res) { $('ayahs').innerHTML = verses.map((t, k) => t.split(/\s+/).map(w => `<span class="w">${esc(w)}</span>`).join(' ') + ` <span class="num">﴿${arNum(a+k)}﴾</span>`).join(' '); return; }
   const ends = []; let c = 0; verses.forEach(t => { c += QAlign.tokens(t).length; ends.push(c); });
-  let html = '', refIdx = 0, ay = 0;
+  let html = '', i = 0, ay = 0;
   for (const it of res.items) {
     if (it.type === 'extra') { html += ` <span class="x">+${esc(it.hyp)}</span> `; continue; }
     const data = it.type === 'wrong' ? ` data-heard="${esc(it.hyp)}"` : it.type === 'missing' ? ' data-missing="1"' : '';
-    html += `<span class="w ${it.type}"${data}>${esc(it.ref)}</span> `;
-    refIdx++;
-    while (ay < ends.length && refIdx === ends[ay]) { html += `<span class="num">﴿${arNum(a+ay)}﴾</span> `; ay++; }
+    html += `<span class="w ${it.type}"${data}>${esc(it.ref)}</span> `; i++;
+    while (ay < ends.length && i === ends[ay]) { html += `<span class="num">﴿${arNum(a+ay)}﴾</span> `; ay++; }
   }
   $('ayahs').innerHTML = html;
 }
 
-// Қате сөзді басқанда не естілгенін көрсету
+// ---------- Нәтиже ----------
+function verdict(p) { return p >= 95 ? ['Машаллаһ, өте жақсы!', 'var(--ok)'] : p >= 80 ? ['Жақсы! Бірнеше сөзге назар аударыңыз', 'var(--ok)'] : p >= 60 ? ['Жаман емес, тағы бір рет оқып көріңіз', 'var(--gold)'] : ['Алдымен үлгіні тыңдап, қайта оқыңыз', 'var(--bad)']; }
+function check(save) {
+  const h = $('hyp').value.trim();
+  if (!h) return fail('Сөз танылмады', 'Микрофонға жақынырақ келіп, анық әрі қаттырақ оқыңыз.');
+  const r = QAlign.align(refText(), h); drawText(r);
+  const [v, col] = verdict(r.accuracy), c = r.counts;
+  $('ring').style.setProperty('--p', r.accuracy); $('ring').style.setProperty('--c', col);
+  $('pct').textContent = r.accuracy + '%'; $('verdict').textContent = v;
+  $('legend').innerHTML = [['var(--okbg)','Дұрыс оқылған сөздер',c.ok],['var(--badbg)','Қате оқылған',c.wrong],['var(--missbg)','Оқылмай қалған',c.missing],['transparent;border:1.5px dashed var(--bad)','Артық айтылған',c.extra]]
+    .filter((x, k) => k === 0 || x[2]).map(([bg, n, k]) => `<div class="lg"><i style="background:${bg}"></i>${n}<b>${k}</b></div>`).join('');
+  const label = {wrong:'Қате', missing:'Оқылмады', extra:'Артық'};
+  $('errs').innerHTML = r.items.filter(x => x.type !== 'ok').map(e => `<li><span class="tag t-${e.type}">${label[e.type]}</span>${e.ref ? `<span class="ar">${esc(e.ref)}</span>` : ''}${e.type === 'wrong' ? '<span>орнына естілгені:</span>' : ''}${e.hyp ? `<span class="ar">${esc(e.hyp)}</span>` : ''}</li>`).join('');
+  $('mine').hidden = !audioURL;
+  const lastOne = whole ? S.n >= 114 : (A >= S.v.length && S.n >= 114);
+  $('next').hidden = lastOne; $('next').textContent = whole || A >= S.v.length ? 'Келесі сүре →' : 'Келесі аят →';
+  state('sDone');
+  if (save) addHist(r.accuracy);
+  $('act').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+function fail(t, h) { $('errTitle').textContent = t; $('errHint').textContent = h; state('sErr'); }
+
 $('ayahs').addEventListener('click', e => {
-  const w = e.target.closest('.w.wrong,.w.missing'); const tip = $('tip');
+  const w = e.target.closest('.w.wrong,.w.missing'), tip = $('tip');
   if (!w) { tip.hidden = true; return; }
   tip.innerHTML = w.dataset.heard ? `Естілгені: <span class="ar">${esc(w.dataset.heard)}</span>` : 'Бұл сөз оқылмады';
-  const r = w.getBoundingClientRect(); tip.hidden = false;
+  tip.hidden = false; const r = w.getBoundingClientRect();
   tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width/2 - tip.offsetWidth/2)) + 'px';
   tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
-  clearTimeout(tip._t); tip._t = setTimeout(() => tip.hidden = true, 2500);
+  clearTimeout(tip._t); tip._t = setTimeout(() => tip.hidden = true, 2600);
 });
 
-function verdict(p) { return p >= 95 ? ['Машаллаһ, өте жақсы!', 'var(--ok)'] : p >= 80 ? ['Жақсы, бірнеше сөзге назар аударыңыз', 'var(--ok)'] : p >= 60 ? ['Жаман емес, тағы бір рет оқып көріңіз', 'var(--miss)'] : ['Аятты тыңдап, қайта оқып көріңіз', 'var(--bad)']; }
-
-function showResult(res) {
-  const c = res.counts, [v, col] = verdict(res.accuracy);
-  $('resCard').hidden = false;
-  $('ring').style.setProperty('--p', res.accuracy); $('ring').style.setProperty('--c', col);
-  $('pct').textContent = res.accuracy + '%'; $('verdict').textContent = v;
-  $('counts').innerHTML = [['ok','Дұрыс'],['wrong','Қате'],['missing','Қалып кеткен'],['extra','Артық']].filter(([k]) => c[k] || k === 'ok').map(([k, n]) => `<span class="tag t-${k}">${n}: ${c[k]}</span>`).join('');
-  const label = {wrong:'Қате', missing:'Қалып кетті', extra:'Артық'};
-  $('errs').innerHTML = res.items.filter(i => i.type !== 'ok').map(e => `<li><span class="tag t-${e.type}">${label[e.type]}</span>${e.ref ? `<span class="ar">${esc(e.ref)}</span>` : ''}${e.type === 'wrong' ? '<span>орнына естілгені</span>' : ''}${e.hyp ? `<span class="ar">${esc(e.hyp)}</span>` : ''}</li>`).join('');
-  const {s, a, b} = cur();
-  $('next').hidden = b >= s.v.length && +$('surah').value >= 114;
-}
-
-function check(fromAudio) {
-  const h = $('hyp').value.trim();
-  if (!h) { setStatus('Ештеңе танылмады. Микрофонға жақынырақ, анығырақ оқып көріңіз.'); return; }
-  last = QAlign.align(refText(), h); drawText(last); showResult(last);
-  if (fromAudio !== false) addHist(last.accuracy);
-  $('resCard').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
-}
-function reset() { last = null; drawText(null); $('resCard').hidden = true; $('mine').hidden = true; $('tip').hidden = true; }
-
-function demo() {
-  const w = QAlign.tokens(refText()).map(t => t.norm);
-  if (w.length > 2) w.splice(Math.floor(w.length / 2), 1);
-  if (w.length > 1) w[w.length - 1] = w[w.length - 1].slice(0, -1) + 'ن';
-  if (w.length > 3) w.splice(1, 0, 'الذي');
-  $('hyp').value = w.join(' '); check(false);
-}
-
 // ---------- Тарих ----------
-function addHist(p) {
-  const {s, a, b} = cur(), h = store.get('hist', []);
-  h.unshift({t: Date.now(), s: s.n, tr: s.tr, a, b, p}); store.set('hist', h.slice(0, 30)); drawHist();
-}
+function addHist(p) { const [a, b] = range(), h = store.get('hist', []); h.unshift({t: Date.now(), s: S.n, tr: S.tr, a, b, p}); store.set('hist', h.slice(0, 30)); }
 function drawHist() {
-  const h = store.get('hist', []);
-  $('histEmpty').hidden = h.length > 0;
-  $('hist').innerHTML = h.slice(0, 10).map(x => { const [, col] = verdict(x.p); const d = new Date(x.t);
-    return `<li><span>${esc(x.s)}. ${esc(x.tr)}, ${x.a === x.b ? x.a : x.a + '–' + x.b} аят · <span class="note">${d.toLocaleDateString('kk-KZ')} ${d.toLocaleTimeString('kk-KZ',{hour:'2-digit',minute:'2-digit'})}</span></span><b>${x.p}%</b><span class="bar"><i style="width:${x.p}%;background:${col}"></i></span></li>`; }).join('');
+  const h = store.get('hist', []); $('histWrap').hidden = !h.length;
+  $('hist').innerHTML = h.slice(0, 5).map(x => { const [, col] = verdict(x.p), d = new Date(x.t);
+    return `<li data-s="${x.s}" data-a="${x.a}"><span><b>${esc(x.tr)}</b>, ${x.a === x.b ? x.a + '-аят' : 'бүкіл сүре'} <span class="small">· ${d.toLocaleDateString('kk-KZ')}</span></span><b>${x.p}%</b><span class="pb"><i style="width:${x.p}%;background:${col}"></i></span></li>`; }).join('');
 }
 
-// ---------- Үлгі қираатты тыңдау (everyayah.com) ----------
-let sampleQueue = [];
+// ---------- Үлгі қираат ----------
+let queue = [];
+function stopSample() { const el = $('sample'); el.pause(); queue = []; $('listenBtn').lastElementChild.textContent = 'Үлгіні тыңдау'; }
 function playSample() {
-  const {s, a, b} = cur(), r = $('reciter').value, p = n => String(n).padStart(3, '0');
-  sampleQueue = []; for (let k = a; k <= b; k++) sampleQueue.push(`https://everyayah.com/data/${r}/${p(s.n)}${p(k)}.mp3`);
-  const el = $('sample'); el.onended = () => { if (sampleQueue.length) { el.src = sampleQueue.shift(); el.play().catch(() => {}); } else $('listenBtn').textContent = 'Үлгіні тыңдау'; };
-  if (!el.paused) { el.pause(); sampleQueue = []; $('listenBtn').textContent = 'Үлгіні тыңдау'; return; }
-  el.src = sampleQueue.shift(); el.play().then(() => $('listenBtn').textContent = '■ Тоқтату').catch(() => setStatus('Үлгі аудио ашылмады, интернетті тексеріңіз.'));
+  const el = $('sample'); if (!el.paused) return stopSample();
+  const [a, b] = range(), r = $('reciter').value, p = n => String(n).padStart(3, '0');
+  queue = []; for (let k = a; k <= b; k++) queue.push(`https://everyayah.com/data/${r}/${p(S.n)}${p(k)}.mp3`);
+  el.onended = () => queue.length ? (el.src = queue.shift(), el.play().catch(() => {})) : stopSample();
+  el.src = queue.shift();
+  el.play().then(() => $('listenBtn').lastElementChild.textContent = 'Тоқтату').catch(() => fail('Үлгі аудио ашылмады', 'Интернет байланысын тексеріңіз.'));
 }
 
 // ---------- Тану ----------
-function setStatus(t) { $('status').textContent = t; }
-function setProg(p) { $('prog').hidden = p == null; if (p != null) $('prog').firstElementChild.style.width = p + '%'; }
 let MODE = 'browser';
 const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 const MODELS = {
-  tiny: [{id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}, name:'Құран tiny'},
-         {id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:'q8', name:'Құран tiny'},
-         {id:'onnx-community/whisper-base', dtype:'q8', name:'Whisper base'}],
-  small: [{id:'onnx-community/whisper-small', dtype:{encoder_model:'q8', decoder_model_merged:'q4'}, name:'Whisper small'},
-          {id:'onnx-community/whisper-small', dtype:'q8', name:'Whisper small'}]
+  tiny: [{id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}},
+         {id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:'q8'},
+         {id:'onnx-community/whisper-base', dtype:'q8'}],
+  small: [{id:'onnx-community/whisper-small', dtype:{encoder_model:'q8', decoder_model_merged:'q4'}},
+          {id:'onnx-community/whisper-small', dtype:'q8'}]
 };
-const modelKey = () => document.querySelector('input[name=model]:checked').value;
 const asrCache = {};
+function busy(title, hint, p) { $('busyTitle').textContent = title; $('busyHint').textContent = hint || ''; $('prog').hidden = p == null; if (p != null) $('prog').firstElementChild.style.width = p + '%'; }
 function loadASR() {
-  const key = modelKey();
   if (window.__ASR_STUB) return Promise.resolve(window.__ASR_STUB);
+  const key = $('model').value;
   if (asrCache[key]) return asrCache[key];
   const p = (async () => {
-    const T = await import(TJS);
-    const files = {};
+    const T = await import(TJS); const files = {};
     const progress_callback = e => {
-      if (e.status === 'progress' && e.total) { files[e.file] = [e.loaded, e.total];
-        let x = 0, y = 0; for (const [l, t] of Object.values(files)) { x += l; y += t; }
-        setStatus(`Модель жүктелуде: ${(x/1048576).toFixed(0)} / ${(y/1048576).toFixed(0)} МБ. Бұл бір рет қана болады.`); setProg(x / y * 100); }
+      if (e.status !== 'progress' || !e.total) return; files[e.file] = [e.loaded, e.total];
+      let x = 0, y = 0; for (const [l, t] of Object.values(files)) { x += l; y += t; }
+      if (!$('sBusy').hidden) busy('Алғашқы дайындық…', `Тану моделі жүктелуде: ${(x/1048576).toFixed(0)} / ${(y/1048576).toFixed(0)} МБ. Бұл тек бір рет болады.`, x / y * 100);
     };
     let err;
-    for (const m of MODELS[key]) {
-      try {
-        const pipe = await T.pipeline('automatic-speech-recognition', m.id, {dtype: m.dtype, device: 'wasm', progress_callback});
-        $('modelHint').textContent = 'Модель: ' + m.name; setProg(null);
-        return pipe;
-      } catch (e) { err = e; console.warn('model failed', m.id, e); }
-    }
+    for (const m of MODELS[key]) { try { return await T.pipeline('automatic-speech-recognition', m.id, {dtype: m.dtype, device: 'wasm', progress_callback}); } catch (e) { err = e; console.warn(m.id, e); } }
     throw err;
   })();
-  asrCache[key] = p; p.catch(() => { delete asrCache[key]; setProg(null); });
+  asrCache[key] = p; p.catch(() => delete asrCache[key]);
   return p;
 }
-
-// Дыбысты 16 кГц моно етіп, басы мен соңындағы тыныштықты кесіп, дауыс деңгейін теңестіру
+// 16 кГц моно, басы мен соңындағы тыныштықты кесу, дауыс деңгейін теңестіру
 async function prepAudio(blob) {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ac = new AC(); const dec = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
-  const len = Math.max(1, Math.ceil(dec.duration * 16000));
-  const off = new OfflineAudioContext(1, len, 16000);
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  const dec = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000);
   const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
   let x = (await off.startRendering()).getChannelData(0);
   const win = 320, rms = []; let peak = 0;
   for (let i = 0; i < x.length; i += win) { let s = 0; for (let j = i; j < Math.min(i + win, x.length); j++) { s += x[j] * x[j]; peak = Math.max(peak, Math.abs(x[j])); } rms.push(Math.sqrt(s / win)); }
-  const sorted = [...rms].sort((p, q) => p - q), floor = sorted[Math.floor(sorted.length * 0.1)] || 0, thr = Math.max(0.01, floor * 3);
-  let st = rms.findIndex(v => v > thr), en = rms.length - 1 - [...rms].reverse().findIndex(v => v > thr);
-  if (st < 0) return {audio: x, silent: true};
-  st = Math.max(0, (st - 15) * win); en = Math.min(x.length, (en + 15) * win);
-  x = x.slice(st, en);
-  if (peak > 0 && peak < 0.5) { const g = 0.9 / peak; for (let i = 0; i < x.length; i++) x[i] *= g; }
-  return {audio: x, silent: false, secs: x.length / 16000};
+  const floor = [...rms].sort((p, q) => p - q)[Math.floor(rms.length * .1)] || 0, thr = Math.max(.01, floor * 3);
+  const st = rms.findIndex(v => v > thr); if (st < 0) return {silent: true};
+  const en = rms.length - 1 - [...rms].reverse().findIndex(v => v > thr);
+  x = x.slice(Math.max(0, (st - 15) * win), Math.min(x.length, (en + 15) * win));
+  if (peak > 0 && peak < .5) { const g = .9 / peak; for (let i = 0; i < x.length; i++) x[i] *= g; }
+  return {audio: x, secs: x.length / 16000};
 }
-
 async function transcribe(blob) {
-  if (MODE === 'server') return serverASR(blob);
-  $('rec').disabled = true;
+  state('sBusy'); busy('Тексеріп жатырмыз…', 'Бірнеше секунд күте тұрыңыз');
+  if (MODE === 'server') {
+    try { const fd = new FormData(); fd.append('audio', blob, 'rec.webm'); const r = await fetch('api/transcribe', {method:'POST', body:fd}); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.status); $('hyp').value = j.text; check(true); }
+    catch (e) { fail('Тексеру мүмкін болмады', String(e.message || e)); } return;
+  }
   try {
-    setStatus('Дауыс өңделуде…');
     const [pipe, prep] = await Promise.all([loadASR(), prepAudio(blob)]);
-    if (prep.silent || prep.secs < 0.4) { setStatus('Дауыс естілмеді. Микрофонға рұқсат бергеніңізді тексеріп, қаттырақ оқыңыз.'); return; }
-    setStatus('Танылуда…'); const t0 = performance.now();
-    // Маңызды: тілді анық береміз. Әйтпесе кітапхана ағылшын деп алады да, мәтін қате шығады.
+    if (prep.silent || prep.secs < .4) return fail('Дауыс естілмеді', 'Микрофонға рұқсат бергеніңізді тексеріп, қаттырақ оқыңыз.');
+    busy('Тексеріп жатырмыз…', 'Бірнеше секунд күте тұрыңыз');
+    // Тілді анық береміз: әйтпесе кітапхана ағылшын деп алып, мәтін бұрмаланады
     const out = await pipe(prep.audio, {language: 'arabic', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5, no_repeat_ngram_size: 4});
-    $('hyp').value = (out.text || '').trim();
-    setStatus(`Танылды (${((performance.now() - t0)/1000).toFixed(1)} с). Қате деп белгіленген сөзді басып, не естілгенін көріңіз.`);
-    check();
-  } catch (e) { const m = String(e?.message || e); setStatus('Тану мүмкін болмады: ' + (/fetch|network|load/i.test(m) ? 'интернет байланысын тексеріп, қайталап көріңіз.' : m)); }
-  finally { $('rec').disabled = false; }
-}
-async function serverASR(blob) {
-  setStatus('Танылуда…');
-  const fd = new FormData(); fd.append('audio', blob, 'rec.webm');
-  try { const r = await fetch('api/transcribe', {method:'POST', body:fd}); const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.status);
-    $('hyp').value = j.text; setStatus(`Танылды (${j.seconds} с).`); check(); } catch (e) { setStatus('Қате: ' + e.message); }
+    $('hyp').value = (out.text || '').trim(); check(true);
+  } catch (e) { const m = String(e?.message || e); fail('Тексеру мүмкін болмады', /fetch|network|load/i.test(m) ? 'Интернет байланысын тексеріп, қайталап көріңіз. Алғаш рет Wi-Fi арқылы ашқан дұрыс.' : m); }
 }
 
 // ---------- Жазу ----------
-let mr = null, chunks = [], t0 = 0, tick = null, raf = null, ctxMeter = null;
+let mr = null, chunks = [], t0 = 0, tick = null, raf = null, meterCtx = null, discard = false;
 const MIC = 'M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z', STOP = 'M7 7h10v10H7z';
-function recUI(on) { $('rec').classList.toggle('on', on); $('micIcon').setAttribute('d', on ? STOP : MIC); $('rec').setAttribute('aria-label', on ? 'Жазуды тоқтату' : 'Жазуды бастау'); $('dockHint').textContent = on ? 'Тоқтату' : 'Оқу'; }
+$('wave').innerHTML = '<i></i>'.repeat(9);
+function recUI(on) {
+  $('rec').classList.toggle('on', on); $('micIcon').setAttribute('d', on ? STOP : MIC);
+  $('rec').setAttribute('aria-label', on ? 'Оқуды тоқтату' : 'Оқуды бастау');
+  $('mlabel').textContent = on ? 'Тоқтату' : 'Бастау'; $('live').hidden = !on;
+  $('sayT').textContent = on ? 'Тыңдап тұрмын… оқи беріңіз' : 'Қызыл батырманы басып, аятты оқыңыз';
+  $('sayH').textContent = on ? 'Оқып болған соң көк батырманы басыңыз' : 'Оқып болған соң батырманы қайта басыңыз';
+}
+function stopRec(drop) { if (mr && mr.state === 'recording') { discard = !!drop; mr.stop(); } }
 async function toggleRec() {
-  if (mr && mr.state === 'recording') { mr.stop(); return; }
-  if (!navigator.mediaDevices?.getUserMedia) { setStatus('Бұл браузер микрофонды қолдамайды. Chrome немесе Safari арқылы ашыңыз.'); return; }
+  if (mr && mr.state === 'recording') return stopRec(false);
+  if (!navigator.mediaDevices?.getUserMedia) return fail('Микрофон қолжетімсіз', 'Бұл бетті Chrome немесе Safari браузерінде ашыңыз.');
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true}}); }
-  catch (e) { setStatus('Микрофонға рұқсат берілмеді. Браузер баптауынан осы сайтқа микрофонды рұқсат етіңіз.'); return; }
+  catch { return fail('Микрофонға рұқсат жоқ', 'Браузер сұрағанда «Рұқсат беру» басыңыз. Бұрын тыйым салған болсаңыз, браузер баптауынан осы сайтқа микрофонды ашыңыз.'); }
   if (MODE === 'browser') loadASR().catch(() => {});
-  $('sample').pause();
-  chunks = [];
+  stopSample(); drawText(null); state('sReady'); chunks = []; discard = false;
   const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(t => window.MediaRecorder?.isTypeSupported?.(t));
   mr = new MediaRecorder(st, mime ? {mimeType: mime} : undefined);
   mr.ondataavailable = e => e.data.size && chunks.push(e.data);
   mr.onstop = () => {
-    st.getTracks().forEach(t => t.stop()); clearInterval(tick); cancelAnimationFrame(raf); ctxMeter?.close?.(); $('lvl').style.width = 0; recUI(false);
+    st.getTracks().forEach(t => t.stop()); clearInterval(tick); cancelAnimationFrame(raf); meterCtx?.close?.(); recUI(false);
+    if (discard) return;
     const blob = new Blob(chunks, {type: mr.mimeType || 'audio/webm'});
-    if (lastAudioURL) URL.revokeObjectURL(lastAudioURL);
-    lastAudioURL = URL.createObjectURL(blob); $('mine').src = lastAudioURL; $('mine').hidden = false;
+    if (audioURL) URL.revokeObjectURL(audioURL); audioURL = URL.createObjectURL(blob); $('mine').src = audioURL;
     transcribe(blob);
   };
-  // Дыбыс деңгейінің индикаторы
-  try { const AC = window.AudioContext || window.webkitAudioContext; ctxMeter = new AC(); const an = ctxMeter.createAnalyser(); an.fftSize = 512; ctxMeter.createMediaStreamSource(st).connect(an);
-    const buf = new Uint8Array(an.fftSize); const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); $('lvl').style.width = Math.min(100, m / 1.0) + '%'; raf = requestAnimationFrame(loop); }; loop(); } catch {}
+  try { const AC = window.AudioContext || window.webkitAudioContext; meterCtx = new AC(); const an = meterCtx.createAnalyser(); an.fftSize = 256; meterCtx.createMediaStreamSource(st).connect(an);
+    const buf = new Uint8Array(an.frequencyBinCount), bars = [...$('wave').children];
+    const loop = () => { an.getByteFrequencyData(buf); bars.forEach((b, k) => b.style.height = (4 + buf[2 + k * 3] / 255 * 22) + 'px'); raf = requestAnimationFrame(loop); }; loop(); } catch {}
   mr.start(250); t0 = Date.now(); recUI(true); $('timer').textContent = '0:00';
-  tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; if (s >= 180) mr.stop(); }, 250);
-  setStatus('Жазылып жатыр… оқып болған соң батырманы қайта басыңыз.');
+  tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; if (s >= 180) stopRec(false); }, 250);
 }
 
 // ---------- Оқиғалар ----------
+document.addEventListener('click', e => { const c = e.target.closest('[data-s]'); if (c && $('practice').hidden) location.hash = `#s${c.dataset.s}-${c.dataset.a || 1}`; });
+$('q').oninput = () => drawHome($('q').value);
+$('backBtn').onclick = () => { location.hash = ''; };
+$('prevA').onclick = () => go(-1); $('nextA').onclick = () => go(1);
 $('rec').onclick = toggleRec;
-$('surah').onchange = () => { const s = Q[$('surah').value - 1]; opts($('from'), s.v.length, 1); opts($('to'), s.v.length, Math.min(s.v.length, 1)); saveSel(); reset(); };
-$('from').onchange = () => { if (+$('to').value < +$('from').value) $('to').value = $('from').value; saveSel(); reset(); };
-$('to').onchange = () => { if (+$('to').value < +$('from').value) $('from').value = $('to').value; saveSel(); reset(); };
-$('check').onclick = () => check(false); $('demo').onclick = demo;
-$('again').onclick = () => { reset(); toggleRec(); };
-$('next').onclick = () => {
-  const s = Q[$('surah').value - 1], b = +$('to').value, span = b - +$('from').value;
-  if (b < s.v.length) { const a = b + 1; $('from').value = a; $('to').value = Math.min(s.v.length, a + span); }
-  else { $('surah').value = +$('surah').value + 1; $('surah').onchange(); }
-  saveSel(); reset(); window.scrollTo({top: 0, behavior: 'smooth'});
-};
-$('hideBtn').onclick = () => { const on = $('hideBtn').getAttribute('aria-pressed') !== 'true'; $('hideBtn').setAttribute('aria-pressed', on); $('ayahs').classList.toggle('hide', on); store.set('hide', on); };
+$('again').onclick = () => { drawText(null); toggleRec(); };
+$('retry').onclick = () => { drawText(null); state('sReady'); };
+$('next').onclick = () => whole ? (S.n < 114 && (location.hash = `#s${S.n + 1}-1`)) : go(1);
 $('listenBtn').onclick = playSample;
-let fs = store.get('fs', 32); const setFs = v => { fs = Math.max(22, Math.min(52, v)); $('ayahs').style.setProperty('--fs', fs + 'px'); store.set('fs', fs); };
-$('smaller').onclick = () => setFs(fs - 4); $('bigger').onclick = () => setFs(fs + 4);
+$('hideBtn').onclick = () => { const on = $('hideBtn').getAttribute('aria-pressed') !== 'true'; $('hideBtn').setAttribute('aria-pressed', on); $('ayahs').classList.toggle('hide', on); store.set('hide', on); };
+$('allBtn').onclick = () => { whole = $('allBtn').getAttribute('aria-pressed') !== 'true'; $('allBtn').setAttribute('aria-pressed', whole); resetAyah(); };
+let fs = store.get('fs', 34); const setFs = v => { fs = Math.max(24, Math.min(54, v)); $('ayahs').style.setProperty('--fs', fs + 'px'); store.set('fs', fs); };
+$('bigger').onclick = () => setFs(fs + 4); $('smaller').onclick = () => setFs(fs - 4);
+$('check').onclick = () => check(false);
 $('upBtn').onclick = () => $('up').click();
-$('up').onchange = () => { const f = $('up').files[0]; if (f) { if (lastAudioURL) URL.revokeObjectURL(lastAudioURL); lastAudioURL = URL.createObjectURL(f); $('mine').src = lastAudioURL; $('mine').hidden = false; transcribe(f); } $('up').value = ''; };
-$('openSet').onclick = () => $('setDlg').hidden = false;
-$('closeSet').onclick = () => $('setDlg').hidden = true;
-$('setDlg').onclick = e => { if (e.target === $('setDlg')) $('setDlg').hidden = true; };
-document.querySelectorAll('input[name=model]').forEach(r => r.onchange = () => { store.set('model', modelKey()); $('modelHint').textContent = 'Модель: —'; });
+$('up').onchange = () => { const f = $('up').files[0]; if (f) { if (audioURL) URL.revokeObjectURL(audioURL); audioURL = URL.createObjectURL(f); $('mine').src = audioURL; transcribe(f); } $('up').value = ''; };
 $('reciter').onchange = () => store.set('reciter', $('reciter').value);
-$('preload').onclick = () => { $('setDlg').hidden = true; setStatus('Модель жүктелуде…'); loadASR().then(() => setStatus('Модель дайын. Қызыл батырманы басып оқи беріңіз.')).catch(e => setStatus('Модель жүктелмеді: ' + (e.message || e))); };
-$('clearHist').onclick = () => { store.set('hist', []); drawHist(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') $('setDlg').hidden = true; });
+$('model').onchange = () => store.set('model', $('model').value);
+function route() { const m = location.hash.match(/^#s(\d+)(?:-(\d+))?$/); if (m && Q.length) openSurah(+m[1], +(m[2] || 1)); else showHome(); }
+addEventListener('hashchange', route);
 
 // ---------- Іске қосу ----------
-{ const m = store.get('model', 'tiny'); const r = document.querySelector(`input[name=model][value="${m}"]`); if (r) r.checked = true;
-  const rc = store.get('reciter', null); if (rc) $('reciter').value = rc;
-  setFs(fs); if (store.get('hide', false)) $('hideBtn').click(); drawHist(); }
-fetch('api/health').then(r => r.ok ? r.json() : null).catch(() => null).then(h => {
-  if (h && h.ok) { MODE = 'server'; $('modelHint').textContent = 'Сервер: ' + h.model; $('mode').textContent = 'Сервер режимі.'; }
-  else $('mode').textContent = 'Дауыс осы құрылғының өзінде танылады. Модель алғаш рет жүктеледі (Wi-Fi арқылы ашқан дұрыс), кейін сақталып қалады.';
-});
+$('heroSub').textContent = HOME_SUB; steps(1);
+$('reciter').value = store.get('reciter', 'Alafasy_128kbps'); $('model').value = store.get('model', 'tiny');
+setFs(fs); if (store.get('hide', false)) $('hideBtn').click();
+fetch('api/health').then(r => r.ok ? r.json() : null).catch(() => null).then(h => { if (h?.ok) MODE = 'server'; });
 fetch('quran.json').then(r => r.json()).then(data => {
   Q = data;
-  $('surah').innerHTML = Q.map(s => `<option value="${s.n}">${s.n}. ${esc(s.tr)} · ${esc(s.name)}</option>`).join('');
-  const [sv, fv, tv] = store.get('sel', [1, 1, 1]);
-  $('surah').value = sv; const s = Q[sv - 1] || Q[0];
-  opts($('from'), s.v.length, Math.min(fv, s.v.length)); opts($('to'), s.v.length, Math.min(Math.max(tv, fv), s.v.length));
-  drawText(null);
-}).catch(() => { $('ayahs').textContent = 'Құран мәтіні жүктелмеді. Бетті жаңартыңыз.'; });
+  $('popular').innerHTML = POPULAR.map(n => card(Q[n - 1], false)).join('');
+  drawHome(); route();
+}).catch(() => { $('popular').innerHTML = '<p>Құран мәтіні жүктелмеді. Бетті жаңартыңыз.</p>'; });
 }
 </script>
 </body>
