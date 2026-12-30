@@ -1,0 +1,48 @@
+# Тану модельдерін нағыз қари жазбаларымен сынау (тек қолмен немесе eval/ өзгергенде іске қосылады)
+name: eval-asr
+on:
+  workflow_dispatch:
+  push:
+    paths: ['eval/**', '.github/workflows/eval.yml']
+permissions:
+  contents: read
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: tiny-quran-ar, model: omartariq612/whisper-tiny-ar-quran-onnx, dtype: '{"encoder_model":"fp32","decoder_model_merged":"q4"}', lang: arabic }
+          - { name: tiny-quran-nolang-OLD, model: omartariq612/whisper-tiny-ar-quran-onnx, dtype: '{"encoder_model":"fp32","decoder_model_merged":"q4"}', lang: none }
+          - { name: whisper-base-ar, model: onnx-community/whisper-base, dtype: '"q8"', lang: arabic }
+          - { name: whisper-small-ar, model: onnx-community/whisper-small, dtype: '{"encoder_model":"q8","decoder_model_merged":"q4"}', lang: arabic }
+          - { name: tarteel-base-converted, model: ./conv/tarteel-base, dtype: '"fp32"', lang: arabic, convert: tarteel-ai/whisper-base-ar-quran }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm i --no-save @huggingface/transformers@4.3.2
+      - name: Convert to ONNX
+        if: matrix.convert
+        run: |
+          pip install -q "optimum[exporters,onnxruntime]" "transformers<4.50"
+          optimum-cli export onnx --model ${{ matrix.convert }} --task automatic-speech-recognition-with-past tmp_onnx
+          mkdir -p conv/tarteel-base/onnx
+          mv tmp_onnx/*.onnx* conv/tarteel-base/onnx/
+          cp tmp_onnx/*.json tmp_onnx/*.txt conv/tarteel-base/ 2>/dev/null || true
+          ls -la conv/tarteel-base conv/tarteel-base/onnx
+      - name: Download sample recitations (everyayah.com)
+        run: |
+          mkdir -p audio
+          for r in Alafasy_128kbps:alafasy Husary_64kbps:husary Minshawy_Murattal_128kbps:minshawy; do
+            d=${r%%:*}; n=${r##*:}
+            for v in 001002 001005 001007 112001 112003 113002 114005 103003 002255; do
+              curl -sfL --retry 2 "https://everyayah.com/data/$d/$v.mp3" -o "audio/${n}_$v.mp3" || echo "miss $d $v"
+            done
+          done
+          ls audio | wc -l
+      - run: node eval/eval.mjs '${{ matrix.model }}' '${{ matrix.dtype }}' '${{ matrix.lang }}'
