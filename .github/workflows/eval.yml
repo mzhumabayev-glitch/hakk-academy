@@ -15,9 +15,6 @@ jobs:
       matrix:
         include:
           - { name: tiny-quran-ar, model: omartariq612/whisper-tiny-ar-quran-onnx, dtype: '{"encoder_model":"fp32","decoder_model_merged":"q4"}', lang: arabic }
-          - { name: tiny-quran-nolang-OLD, model: omartariq612/whisper-tiny-ar-quran-onnx, dtype: '{"encoder_model":"fp32","decoder_model_merged":"q4"}', lang: none }
-          - { name: whisper-base-ar, model: onnx-community/whisper-base, dtype: '"q8"', lang: arabic }
-          - { name: whisper-small-ar, model: onnx-community/whisper-small, dtype: '{"encoder_model":"q8","decoder_model_merged":"q4"}', lang: arabic }
           - { name: tarteel-base-converted, model: ./conv/tarteel-base, dtype: '"fp32"', lang: arabic, convert: tarteel-ai/whisper-base-ar-quran }
     name: ${{ matrix.name }}
     steps:
@@ -29,7 +26,7 @@ jobs:
       - name: Convert to ONNX
         if: matrix.convert
         run: |
-          pip install -q "optimum[exporters,onnxruntime]" "transformers<4.50"
+          pip install -q "optimum[exporters,onnxruntime]==1.23.3" "transformers==4.46.3" "torch" --extra-index-url https://download.pytorch.org/whl/cpu
           optimum-cli export onnx --model ${{ matrix.convert }} --task automatic-speech-recognition-with-past tmp_onnx
           mkdir -p conv/tarteel-base/onnx
           mv tmp_onnx/*.onnx* conv/tarteel-base/onnx/

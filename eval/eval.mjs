@@ -9,13 +9,21 @@ import fs from 'fs';
 import { execSync } from 'child_process';
 const require = createRequire(import.meta.url);
 const A = require('../align.js');
+const AU = require('../audio.js');
 const Q = JSON.parse(fs.readFileSync(new URL('../quran.json', import.meta.url)));
 const [model, dtypeArg, lang] = process.argv.slice(2);
 if (model.startsWith('./') || model.startsWith('/')) { env.allowLocalModels = true; env.localModelPath = ''; }
 const dtype = dtypeArg ? JSON.parse(dtypeArg) : 'fp32';
 const pipe = await pipeline('automatic-speech-recognition', model, { dtype });
-async function run(audio) {
-  const opt = { chunk_length_s: 30, stride_length_s: 5, no_repeat_ngram_size: 4 };
+async function run(raw) {
+  // Сайттағыдай: тыныштықты кесу, үзілістер бойынша ≤24 с бөліктерге бөлу
+  const x = AU.trimNormalize(raw); if (!x) return '';
+  const parts = [];
+  for (const seg of AU.splitOnPauses(x)) parts.push(await run1(seg));
+  return parts.join(' ').trim();
+}
+async function run1(audio) {
+  const opt = { no_repeat_ngram_size: 4 };
   if (lang && lang !== 'none') Object.assign(opt, { language: lang, task: 'transcribe' });
   try { return (await pipe(audio, opt)).text.trim(); }
   catch (e) { if (opt.language) { delete opt.language; delete opt.task; return (await pipe(audio, opt)).text.trim(); } throw e; }

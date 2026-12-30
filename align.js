@@ -33,13 +33,14 @@
   }
 
   function similarity(a, b) {
-    if (!a && !b) return 1;
     if (a === b) return 1;
+    if (!a || !b) return 0;
     const sa = skeleton(a), sb = skeleton(b);
-    if (sa && sa === sb) return 0.95;
+    // Усмани мен қарапайым жазудың айырмасы тек ұзын дауысты әріптерде: қаңқасы бірдей болса, дұрыс
+    if (sa === sb && Math.abs(a.length - b.length) <= 2) return 0.95;
     const r1 = 1 - lev(a, b) / Math.max(a.length, b.length);
     const r2 = sa && sb ? 1 - lev(sa, sb) / Math.max(sa.length, sb.length) : 0;
-    return Math.max(r1, r2 * 0.95);
+    return Math.max(r1, r2 * 0.9);
   }
 
   function tokens(text) {
@@ -52,7 +53,7 @@
   }
 
   // Needleman–Wunsch: ауыстыру құны = 1 - ұқсастық, қалып кету/артық = 1
-  function align(refText, hypText, okAt = 0.8) {
+  function align(refText, hypText, okAt = 0.85, doubtAt = 0.6) {
     const R = tokens(refText), H = tokens(hypText);
     const m = R.length, n = H.length, GAP = 1;
     const D = Array.from({ length: m + 1 }, () => new Float64Array(n + 1));
@@ -70,7 +71,7 @@
     while (i > 0 || j > 0) {
       if (i > 0 && j > 0 && Math.abs(D[i][j] - (D[i - 1][j - 1] + 1 - S[i][j])) < 1e-9) {
         const s = S[i][j];
-        out.push({ type: s >= okAt ? 'ok' : 'wrong', ref: R[i - 1].raw, hyp: H[j - 1].raw, score: +s.toFixed(2) });
+        out.push({ type: s >= okAt ? 'ok' : s >= doubtAt ? 'doubt' : 'wrong', ref: R[i - 1].raw, hyp: H[j - 1].raw, score: +s.toFixed(2) });
         i--; j--;
       } else if (i > 0 && Math.abs(D[i][j] - (D[i - 1][j] + GAP)) < 1e-9) {
         out.push({ type: 'missing', ref: R[i - 1].raw }); i--;
@@ -79,9 +80,10 @@
       }
     }
     out.reverse();
-    const c = { ok: 0, wrong: 0, missing: 0, extra: 0 };
+    const c = { ok: 0, doubt: 0, wrong: 0, missing: 0, extra: 0 };
     out.forEach(o => c[o.type]++);
-    const accuracy = m ? Math.round((c.ok / (m + c.extra)) * 100) : 0;
+    // «Күмәнді» сөз жарты ұпай: модель қателескен болуы да, шәкірт қателескен болуы да мүмкін
+    const accuracy = m ? Math.round(((c.ok + 0.5 * c.doubt) / (m + c.extra)) * 100) : 0;
     return { items: out, counts: c, total: m, accuracy };
   }
 
