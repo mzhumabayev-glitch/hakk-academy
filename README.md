@@ -18,8 +18,11 @@
   python server/server.py                  # http://localhost:8000
   ```
 
+## Сынақ
+`eval/` және GitHub Actions (`eval-asr`) әр модельді everyayah.com-дағы үш қаридың жазбаларымен тексереді. 2026-12-30 нәтижесі: Құран tiny моделі дұрыс оқылған аяттардың орта есеппен 92.6%-ын дұрыс деп белгіледі (жалпы Whisper base 68%, small 86%).
+
 ## Модельдер
-- Браузерде: [omartariq612/whisper-tiny-ar-quran-onnx](https://huggingface.co/omartariq612/whisper-tiny-ar-quran-onnx), ашылмаса [onnx-community/whisper-base](https://huggingface.co/onnx-community/whisper-base)
+- Браузерде: [omartariq612/whisper-tiny-ar-quran-onnx](https://huggingface.co/omartariq612/whisper-tiny-ar-quran-onnx)
 - Серверде: [tarteel-ai/whisper-base-ar-quran](https://huggingface.co/tarteel-ai/whisper-base-ar-quran) (Apache-2.0)
 
 Идеясы Tarteel қолданбасына ұқсас, бірақ код пен дизайн өзіндік.

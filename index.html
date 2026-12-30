@@ -62,6 +62,7 @@ h2{font-size:20px;margin:22px 0 12px}
 .w{display:inline-block;line-height:1.75;padding:0 4px;border-radius:10px;transition:background .3s,color .3s}
 .w.ok{color:var(--ok);background:var(--okbg)}
 .w.wrong{color:var(--bad);background:var(--badbg);box-shadow:inset 0 -3px 0 var(--bad);cursor:pointer}
+.w.doubt{color:#9a4a00;background:#ffe7cf;box-shadow:inset 0 -3px 0 #e08a2e;cursor:pointer}
 .w.missing{color:var(--miss);background:var(--missbg);box-shadow:inset 0 -3px 0 var(--gold);cursor:pointer}
 .x{font-family:"Amiri",serif;font-size:.5em;color:var(--bad);border:1.5px dashed var(--bad);border-radius:8px;padding:0 6px;vertical-align:middle}
 .num{font-family:"Amiri",serif;color:var(--gold);font-size:.8em;margin:0 4px}
@@ -98,7 +99,7 @@ h2{font-size:20px;margin:22px 0 12px}
 .errs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
 .ar{font-family:"Amiri",serif;font-size:23px;direction:rtl}
 .tag{font-size:13px;font-weight:700;border-radius:20px;padding:3px 10px}
-.t-wrong,.t-extra{background:var(--badbg);color:var(--bad)}.t-missing{background:var(--missbg);color:var(--miss)}
+.t-doubt{background:#ffe7cf;color:#9a4a00}.t-wrong,.t-extra{background:var(--badbg);color:var(--bad)}.t-missing{background:var(--missbg);color:var(--miss)}
 .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px}
 .btn{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--paper);padding:0 14px;font-weight:700;font-size:16px}
 .btn.pri{background:var(--lapis);border-color:var(--lapis);color:#fff}
@@ -208,10 +209,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
           <option value="Minshawy_Murattal_128kbps">Мұхаммед Сыддық Әл-Миншауи</option>
           <option value="Abdul_Basit_Murattal_192kbps">Абдулбасит Абдуссамад</option>
         </select></label>
-        <label>Тану моделі<select id="model">
-          <option value="tiny">Жылдам: Құранға үйретілген (~120 МБ)</option>
-          <option value="small">Дәлірек, бірақ ауыр (~250 МБ)</option>
-        </select></label>
+
         <span class="small">Модель бір рет жүктеліп, телефонда сақталады. Дауысыңыз ешқайда жіберілмейді.</span>
         <label>Танылған мәтін (ұстаз түзете алады)<textarea id="hyp" placeholder="الحمد لله رب العالمين"></textarea></label>
         <div class="row"><button class="btn" id="check">Қайта тексеру</button><button class="btn" id="upBtn">Аудио файл жүктеу</button><input id="up" type="file" accept="audio/*" hidden></div>
@@ -224,6 +222,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 <div class="tip" id="tip" hidden></div>
 
 <script src="align.js"></script>
+<script src="audio.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -279,7 +278,7 @@ function drawText(res) {
   let html = '', i = 0, ay = 0;
   for (const it of res.items) {
     if (it.type === 'extra') { html += ` <span class="x">+${esc(it.hyp)}</span> `; continue; }
-    const data = it.type === 'wrong' ? ` data-heard="${esc(it.hyp)}"` : it.type === 'missing' ? ' data-missing="1"' : '';
+    const data = it.type === 'wrong' || it.type === 'doubt' ? ` data-heard="${esc(it.hyp)}"` : it.type === 'missing' ? ' data-missing="1"' : '';
     html += `<span class="w ${it.type}"${data}>${esc(it.ref)}</span> `; i++;
     while (ay < ends.length && i === ends[ay]) { html += `<span class="num">﴿${arNum(a+ay)}﴾</span> `; ay++; }
   }
@@ -295,10 +294,10 @@ function check(save) {
   const [v, col] = verdict(r.accuracy), c = r.counts;
   $('ring').style.setProperty('--p', r.accuracy); $('ring').style.setProperty('--c', col);
   $('pct').textContent = r.accuracy + '%'; $('verdict').textContent = v;
-  $('legend').innerHTML = [['var(--okbg)','Дұрыс оқылған сөздер',c.ok],['var(--badbg)','Қате оқылған',c.wrong],['var(--missbg)','Оқылмай қалған',c.missing],['transparent;border:1.5px dashed var(--bad)','Артық айтылған',c.extra]]
+  $('legend').innerHTML = [['var(--okbg)','Дұрыс оқылған сөздер',c.ok],['#ffe7cf','Анық естілмеген (тексеріңіз)',c.doubt],['var(--badbg)','Қате оқылған',c.wrong],['var(--missbg)','Оқылмай қалған',c.missing],['transparent;border:1.5px dashed var(--bad)','Артық айтылған',c.extra]]
     .filter((x, k) => k === 0 || x[2]).map(([bg, n, k]) => `<div class="lg"><i style="background:${bg}"></i>${n}<b>${k}</b></div>`).join('');
-  const label = {wrong:'Қате', missing:'Оқылмады', extra:'Артық'};
-  $('errs').innerHTML = r.items.filter(x => x.type !== 'ok').map(e => `<li><span class="tag t-${e.type}">${label[e.type]}</span>${e.ref ? `<span class="ar">${esc(e.ref)}</span>` : ''}${e.type === 'wrong' ? '<span>орнына естілгені:</span>' : ''}${e.hyp ? `<span class="ar">${esc(e.hyp)}</span>` : ''}</li>`).join('');
+  const label = {doubt:'Анық емес', wrong:'Қате', missing:'Оқылмады', extra:'Артық'};
+  $('errs').innerHTML = r.items.filter(x => x.type !== 'ok').map(e => `<li><span class="tag t-${e.type}">${label[e.type]}</span>${e.ref ? `<span class="ar">${esc(e.ref)}</span>` : ''}${e.type === 'wrong' || e.type === 'doubt' ? '<span>орнына естілгені:</span>' : ''}${e.hyp ? `<span class="ar">${esc(e.hyp)}</span>` : ''}</li>`).join('');
   $('mine').hidden = !audioURL;
   const lastOne = whole ? S.n >= 114 : (A >= S.v.length && S.n >= 114);
   $('next').hidden = lastOne; $('next').textContent = whole || A >= S.v.length ? 'Келесі сүре →' : 'Келесі аят →';
@@ -309,9 +308,9 @@ function check(save) {
 function fail(t, h) { $('errTitle').textContent = t; $('errHint').textContent = h; state('sErr'); }
 
 $('ayahs').addEventListener('click', e => {
-  const w = e.target.closest('.w.wrong,.w.missing'), tip = $('tip');
+  const w = e.target.closest('.w.wrong,.w.missing,.w.doubt'), tip = $('tip');
   if (!w) { tip.hidden = true; return; }
-  tip.innerHTML = w.dataset.heard ? `Естілгені: <span class="ar">${esc(w.dataset.heard)}</span>` : 'Бұл сөз оқылмады';
+  tip.innerHTML = w.dataset.heard ? `Естілгені: <span class="ar">${esc(w.dataset.heard)}</span>${w.classList.contains('doubt') ? '<br>Анық естілмеді, ұстаз тыңдап көрсін' : ''}` : 'Бұл сөз оқылмады';
   tip.hidden = false; const r = w.getBoundingClientRect();
   tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width/2 - tip.offsetWidth/2)) + 'px';
   tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
@@ -341,18 +340,14 @@ function playSample() {
 // ---------- Тану ----------
 let MODE = 'browser';
 const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
-const MODELS = {
-  tiny: [{id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}},
-         {id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:'q8'},
-         {id:'onnx-community/whisper-base', dtype:'q8'}],
-  small: [{id:'onnx-community/whisper-small', dtype:{encoder_model:'q8', decoder_model_merged:'q4'}},
-          {id:'onnx-community/whisper-small', dtype:'q8'}]
-};
+// Нағыз қари жазбаларымен сынақта (eval/) Құранға үйретілген модель жалпы Whisper модельдерінен дәлірек шықты
+const MODELS = [{id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}},
+                {id:'omartariq612/whisper-tiny-ar-quran-onnx', dtype:'q8'}];
 const asrCache = {};
 function busy(title, hint, p) { $('busyTitle').textContent = title; $('busyHint').textContent = hint || ''; $('prog').hidden = p == null; if (p != null) $('prog').firstElementChild.style.width = p + '%'; }
 function loadASR() {
   if (window.__ASR_STUB) return Promise.resolve(window.__ASR_STUB);
-  const key = $('model').value;
+  const key = 'main';
   if (asrCache[key]) return asrCache[key];
   const p = (async () => {
     const T = await import(TJS); const files = {};
@@ -362,27 +357,21 @@ function loadASR() {
       if (!$('sBusy').hidden) busy('Алғашқы дайындық…', `Тану моделі жүктелуде: ${(x/1048576).toFixed(0)} / ${(y/1048576).toFixed(0)} МБ. Бұл тек бір рет болады.`, x / y * 100);
     };
     let err;
-    for (const m of MODELS[key]) { try { return await T.pipeline('automatic-speech-recognition', m.id, {dtype: m.dtype, device: 'wasm', progress_callback}); } catch (e) { err = e; console.warn(m.id, e); } }
+    for (const m of MODELS) { try { return await T.pipeline('automatic-speech-recognition', m.id, {dtype: m.dtype, device: 'wasm', progress_callback}); } catch (e) { err = e; console.warn(m.id, e); } }
     throw err;
   })();
   asrCache[key] = p; p.catch(() => delete asrCache[key]);
   return p;
 }
-// 16 кГц моно, басы мен соңындағы тыныштықты кесу, дауыс деңгейін теңестіру
+// 16 кГц моно, сосын тыныштықты кесу, деңгейді теңестіру, ұзын жазбаны үзілістер бойынша бөлу (audio.js)
 async function prepAudio(blob) {
   const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
   const dec = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close?.();
   const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(dec.duration * 16000)), 16000);
   const src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start();
-  let x = (await off.startRendering()).getChannelData(0);
-  const win = 320, rms = []; let peak = 0;
-  for (let i = 0; i < x.length; i += win) { let s = 0; for (let j = i; j < Math.min(i + win, x.length); j++) { s += x[j] * x[j]; peak = Math.max(peak, Math.abs(x[j])); } rms.push(Math.sqrt(s / win)); }
-  const floor = [...rms].sort((p, q) => p - q)[Math.floor(rms.length * .1)] || 0, thr = Math.max(.01, floor * 3);
-  const st = rms.findIndex(v => v > thr); if (st < 0) return {silent: true};
-  const en = rms.length - 1 - [...rms].reverse().findIndex(v => v > thr);
-  x = x.slice(Math.max(0, (st - 15) * win), Math.min(x.length, (en + 15) * win));
-  if (peak > 0 && peak < .5) { const g = .9 / peak; for (let i = 0; i < x.length; i++) x[i] *= g; }
-  return {audio: x, secs: x.length / 16000};
+  const x = QAudio.trimNormalize((await off.startRendering()).getChannelData(0));
+  if (!x) return {silent: true};
+  return {parts: QAudio.splitOnPauses(x), secs: x.length / 16000};
 }
 async function transcribe(blob) {
   state('sBusy'); busy('Тексеріп жатырмыз…', 'Бірнеше секунд күте тұрыңыз');
@@ -395,8 +384,13 @@ async function transcribe(blob) {
     if (prep.silent || prep.secs < .4) return fail('Дауыс естілмеді', 'Микрофонға рұқсат бергеніңізді тексеріп, қаттырақ оқыңыз.');
     busy('Тексеріп жатырмыз…', 'Бірнеше секунд күте тұрыңыз');
     // Тілді анық береміз: әйтпесе кітапхана ағылшын деп алып, мәтін бұрмаланады
-    const out = await pipe(prep.audio, {language: 'arabic', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5, no_repeat_ngram_size: 4});
-    $('hyp').value = (out.text || '').trim(); check(true);
+    const texts = [];
+    for (let k = 0; k < prep.parts.length; k++) {
+      if (prep.parts.length > 1) busy('Тексеріп жатырмыз…', `${k + 1} / ${prep.parts.length} бөлік`, k / prep.parts.length * 100);
+      const out = await pipe(prep.parts[k], {language: 'arabic', task: 'transcribe', no_repeat_ngram_size: 4});
+      texts.push((out.text || '').trim());
+    }
+    $('hyp').value = texts.join(' ').trim(); check(true);
   } catch (e) { const m = String(e?.message || e); fail('Тексеру мүмкін болмады', /fetch|network|load/i.test(m) ? 'Интернет байланысын тексеріп, қайталап көріңіз. Алғаш рет Wi-Fi арқылы ашқан дұрыс.' : m); }
 }
 
@@ -455,13 +449,12 @@ $('check').onclick = () => check(false);
 $('upBtn').onclick = () => $('up').click();
 $('up').onchange = () => { const f = $('up').files[0]; if (f) { if (audioURL) URL.revokeObjectURL(audioURL); audioURL = URL.createObjectURL(f); $('mine').src = audioURL; transcribe(f); } $('up').value = ''; };
 $('reciter').onchange = () => store.set('reciter', $('reciter').value);
-$('model').onchange = () => store.set('model', $('model').value);
 function route() { const m = location.hash.match(/^#s(\d+)(?:-(\d+))?$/); if (m && Q.length) openSurah(+m[1], +(m[2] || 1)); else showHome(); }
 addEventListener('hashchange', route);
 
 // ---------- Іске қосу ----------
 $('heroSub').textContent = HOME_SUB; steps(1);
-$('reciter').value = store.get('reciter', 'Alafasy_128kbps'); $('model').value = store.get('model', 'tiny');
+$('reciter').value = store.get('reciter', 'Alafasy_128kbps');
 setFs(fs); if (store.get('hide', false)) $('hideBtn').click();
 fetch('api/health').then(r => r.ok ? r.json() : null).catch(() => null).then(h => { if (h?.ok) MODE = 'server'; });
 fetch('quran.json').then(r => r.json()).then(data => {

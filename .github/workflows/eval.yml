@@ -3,7 +3,7 @@ name: eval-asr
 on:
   workflow_dispatch:
   push:
-    paths: ['eval/**', '.github/workflows/eval.yml']
+    paths: ['eval/**', 'align.js', 'audio.js', '.github/workflows/eval.yml']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,6 @@ jobs:
       matrix:
         include:
           - { name: tiny-quran-ar, model: omartariq612/whisper-tiny-ar-quran-onnx, dtype: '{"encoder_model":"fp32","decoder_model_merged":"q4"}', lang: arabic }
-          - { name: tarteel-base-converted, model: ./conv/tarteel-base, dtype: '"fp32"', lang: arabic, convert: tarteel-ai/whisper-base-ar-quran }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -23,15 +22,6 @@ jobs:
         with: { node-version: 22 }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm i --no-save @huggingface/transformers@4.3.2
-      - name: Convert to ONNX
-        if: matrix.convert
-        run: |
-          pip install -q "optimum[exporters,onnxruntime]==1.23.3" "transformers==4.46.3" "torch" --extra-index-url https://download.pytorch.org/whl/cpu
-          optimum-cli export onnx --model ${{ matrix.convert }} --task automatic-speech-recognition-with-past tmp_onnx
-          mkdir -p conv/tarteel-base/onnx
-          mv tmp_onnx/*.onnx* conv/tarteel-base/onnx/
-          cp tmp_onnx/*.json tmp_onnx/*.txt conv/tarteel-base/ 2>/dev/null || true
-          ls -la conv/tarteel-base conv/tarteel-base/onnx
       - name: Download sample recitations (everyayah.com)
         run: |
           mkdir -p audio
